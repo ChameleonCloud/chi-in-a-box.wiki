@@ -1,3 +1,3 @@
-### [Runbooks](./)
+[Runbooks](./)
 
-### [Common solutions](./Common-solutions)
+[Common solutions](./Common-solutions)
