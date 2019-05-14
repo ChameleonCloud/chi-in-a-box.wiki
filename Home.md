@@ -29,8 +29,13 @@
 
 **Recent upgrade changed default HTTP codes**: If an OpenStack API is returning a weird code, it could be an unexpected side effect of a deploy, where a service used to return a code 200 on the root (`/`) endpoint, and now it's returning 204 (for example.)
 
+1. What happens when you `curl -i $endpoint/` for the service? See what code is returned, and if it makes sense to return that code.
+1. If this is indeed an instance of bad alerting, make an update to the [monitoring code](https://github.com/ChameleonCloud/prometheus-openstack-exporter/blob/master/exporter/check_os_api.py#L28-L56) to look for the updated return code.
+
+**Service failure**: It could be that the OpenStack service is actually not healthy. Try the following if this is the case:
+
 1. Verify that the service appears healthy; usually a smoke test through the system is enough.
 1. If not, is the service running? Check the running Docker containers for any containers in a restart loop.
 1. Examine the logs for the service for errors: `docker run --rm -v kolla_logs:/logs centos:7 grep -i ERROR /logs/$service/$component`. This can usually tell you what's wrong.
-1. If this is an instance of bad alerting, make an update to the [monitoring code](https://github.com/ChameleonCloud/prometheus-openstack-exporter/blob/master/exporter/check_os_api.py#L28-L56) to look for a different return code.
+
 
