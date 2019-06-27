@@ -1,1 +1,57 @@
-# Instance networking diagnostics
+## Instance unreachable over floating IP
+
+1. **Check connectivity over the private IP**. Get the network(s) associated with the instance, then try to ping or otherwise test that a port (like SSH) is open from within the namespace.
+
+```shell
+# Get list of ports for instance
+instance=<instance_name_or_id>
+ports=$(openstack port list --server $instance -f value -c ID)
+
+# Get static IP assignments (and Neutron network IDs)
+networks_and_ips=$(for port in $ports; \
+do openstack port show -f json -c network_id -c fixed_ips $port \
+  | jq -r '.network_id + "\t" + (.fixed_ips|sub("ip_address='\''(?<ip>[0-9\\.]+)'\''.+$"; "\(.ip)"))'; \
+done)
+
+# Test each static IP over the Neutron network namespace
+xargs sh -c 'ip netns exec qdhcp-$0 nc -z -w2 $1 22 || echo $1 unreachable' <<<"$networks_and_ips"
+```
+
+If connectivity works over the private IP, then the problem likely exists somewhere in Neutron's IPTables, or in OpenVSwitch.
+
+2. **Check IPTables rules on public network router**. This router is usually called "admin-router" and is owned by the `opentstack` admin project.
+
+```shell
+public_router_id=$(openstack router show admin-router -f value -c ID)
+ip netns exec qrouter-$public_router_id iptables -t nat -vnL
+```
+
+You should see rules like this:
+
+```
+Chain neutron-l3-agent-PREROUTING (1 references)
+ pkts bytes target     prot opt in     out     source               destination
+    0     0 REDIRECT   tcp  --  qr-+   *       0.0.0.0/0            169.254.169.254      tcp dpt:80 redir ports 9697
+ 3267  154K DNAT       all  --  *      *       0.0.0.0/0            192.5.87.143         to:10.100.100.14
+
+Chain neutron-l3-agent-float-snat (1 references)
+ pkts bytes target     prot opt in     out     source               destination
+ 134K 8083K SNAT       all  --  *      *       10.100.100.14        0.0.0.0/0            to:192.5.87.143
+```
+
+If there are no rules here for your floating IP or for your static IP assignment, it may help to restart the neutron-l3-agent via `docker restart neutron_l3_agent`. This agent takes a while to restart; you will have to be patient while it re-syncs the state of all the IPTables rules in all the network namespaces maintained by Neutron.
+
+## Instance unreachable over private IP
+
+1. **Check the node console**. It could be that the node failed to boot (this is the most likely culprit). If the node console cannot be read via the web interface, then you can try attaching via `ipmiconsole` from a control node on the provisioning network.
+
+```shell
+# Get the bare metal node ID for the instance
+node_id=$(openstack server show -f value -c 'OS-EXT-SRV-ATTR:hypervisor_hostname' $instance)
+# Get the IPMI address of the node
+ipmi_address=$(openstack baremetal node show -f json $node_id | jq -r .driver_info.ipmi_address)
+# Attach an IPMI console to the node (this will kill Nova's serial console; only one console can be attached.)
+ipmiconsole -h $ipmi_address -u root -P
+```
+
+Try logging in to the node via the console and seeing its IP address assignments using `ip addr`. If it does not have the static IP assigned, it is likely that DHCP failed when the node was booting.
