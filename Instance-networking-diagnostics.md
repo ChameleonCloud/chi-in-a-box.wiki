@@ -58,7 +58,7 @@ ipmiconsole -h $ipmi_address -u root -P
 
 Try logging in to the node via the console and seeing its IP address assignments using `ip addr`. If it does not have the static IP assigned, it is likely that DHCP failed when the node was booting.
 
-2. **Check that the node's switch port has the right VLAN assigned.** If the instance hasn't been deleted, any switch configurations related to the instance should still be active. You will first need to figure out which switch the instance's node is physically connected to, and on which switchport. This can be figured out via Ironic.
+2. **Check that the node's switch port has the right VLAN assigned.** If the instance hasn't been deleted, any switch configurations related to the instance should still be active. You will first need to figure out which switch the instance's node is physically connected to, and on which switchport. This can be figured out via Ironic. Once you know the switch port, you can check the switch to see if the Neutron network's VLAN is assigned to that switch port. If this is not the case, it is likely that the node has no connectivity.
 
 ```shell
 # Find all ports registered on node
@@ -71,10 +71,63 @@ for port in $node_ports; do
 done
 ```
 
-Once you know which switch the node is connected to, you can log in to the node and examine its configuration. You will need the credentials for the switch to do this.
+Once you know which switch the node is connected to, you can log in to the node and examine its configuration. You will need the credentials for the switch to do this. Run the following on the node that has Neutron running:
 
-```
+```shell
 # Print switch configuration for switch name
 # (for Corsa switches, look for 'switchIP' and 'token', for Dell switches, look for 'ip' and 'password')
 crudini --get --format=lines /etc/kolla/neutron-server/ml2_conf.ini genericswitch:$switch_name
+
+# Get VLAN tag for the network
+vlan=$(openstack network show $network_name_or_id -f value -c provider:segmentation_id)
 ```
+
+### Dell switches
+
+Chameleon Dell switches (S6000 model) are configured over remote SSH sessions currently. You can log in to the switch from a node that has access to the switch's out-of-band interface (such as the Neutron node.)
+
+```shell
+# Enter 'password' interactively
+ssh $switch_user@$switch_ip
+```
+
+Interact with the prompt to show which ports are assigned to which VLAN tag.
+
+```
+SWITCH_NAME# conf
+SWITCH_NAME(conf)# interface vlan <VLAN>
+SWITCH_NAME(conf-if-vl-<VLAN>)# show config
+```
+
+You should see the node's switchport ID listed as 'untagged' on this VLAN. If you do not see this, adding it manually might fix things temporarily:
+
+```
+# e.g. 'untagged Te 1/2/3'
+SWITCH_NAME(conf-if-vl-<VLAN>)# untagged <PORT_ID>
+```
+
+### Corsa switches
+
+Corsa switches can be queried over a remote HTTP API using an authentication token.
+
+```
+# View tunnel configuration for bridge associated with VLAN.
+# This first fetches a list of all bridges, filters the list for only our VLAN, then
+# follows a link to see the tunnels for that bridge.
+curl -k -H"authorization: $token" https://172.30.0.4/api/v1/bridges?list=1 \
+  | jq '.list | map(select(.["bridge-descr"] | contains("<VLAN>")))[0].links.tunnels.href' \
+  | xargs -I{} curl -k -H"authorization: $token" {}?list=1 \
+  | jq .
+
+# View controller configurations for bridge associated with VLAN.
+# This first fetches all bridges, filters for our VLAN, then requests all data
+# for the controller associated with the bridge.
+curl -k -H"authorization: $token" https://172.30.0.4/api/v1/bridges?list=1 \
+  | jq -r '.list | map(select(.["bridge-descr"] | contains("<VLAN>")))[0].links.controllers.href' \
+  | xargs curl -k -H"authorization: $token" \
+  | jq -r '.links | to_entries[].value.href' \
+  | xargs -L1 curl -k -H"authorization: $token" \
+  | jq .
+```
+
+**TODO**: from this point onward, you may need to consult with a member of the team familiar with Corsa switches. In particular, looking at OpenFlow flow rules requires logging on to the switch via an interactive SSH session.
