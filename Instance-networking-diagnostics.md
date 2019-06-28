@@ -99,7 +99,7 @@ SWITCH_NAME(conf)# interface vlan <VLAN>
 SWITCH_NAME(conf-if-vl-<VLAN>)# show config
 ```
 
-You should see the node's switchport ID listed as 'untagged' on this VLAN. If you do not see this, adding it manually might fix things temporarily:
+You should see the node's switchport ID listed as 'untagged' on this VLAN. If you do not see this, adding it manually might fix things temporarily. **Note**: this applies immediately! There is no confirm or save flow. Be advised.
 
 ```
 # e.g. 'untagged Te 1/2/3'
