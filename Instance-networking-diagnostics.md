@@ -110,7 +110,7 @@ SWITCH_NAME(conf-if-vl-<VLAN>)# untagged <PORT_ID>
 
 Corsa switches can be queried over a remote HTTP API using an authentication token.
 
-```
+```shell
 # View tunnel configuration for bridge associated with VLAN.
 # This first fetches a list of all bridges, filters the list for only our VLAN, then
 # follows a link to see the tunnels for that bridge.
