@@ -48,10 +48,33 @@ If there are no rules here for your floating IP or for your static IP assignment
 ```shell
 # Get the bare metal node ID for the instance
 node_id=$(openstack server show -f value -c 'OS-EXT-SRV-ATTR:hypervisor_hostname' $instance)
+
 # Get the IPMI address of the node
 ipmi_address=$(openstack baremetal node show -f json $node_id | jq -r .driver_info.ipmi_address)
+
 # Attach an IPMI console to the node (this will kill Nova's serial console; only one console can be attached.)
 ipmiconsole -h $ipmi_address -u root -P
 ```
 
 Try logging in to the node via the console and seeing its IP address assignments using `ip addr`. If it does not have the static IP assigned, it is likely that DHCP failed when the node was booting.
+
+2. **Check that the node's switch port has the right VLAN assigned.** If the instance hasn't been deleted, any switch configurations related to the instance should still be active. You will first need to figure out which switch the instance's node is physically connected to, and on which switchport. This can be figured out via Ironic.
+
+```shell
+# Find all ports registered on node
+node_ports=$(openstack baremetal port list --node $node_id -f value -c UUID)
+
+# Get physical switch information for each port
+for port in $node_ports; do 
+  openstack baremetal port show $port -f json \
+    | jq -r '.local_link_connection | (.switch_info + "\t" + .port_id)'
+done
+```
+
+Once you know which switch the node is connected to, you can log in to the node and examine its configuration. You will need the credentials for the switch to do this.
+
+```
+# Print switch configuration for switch name
+# (for Corsa switches, look for 'switchIP' and 'token', for Dell switches, look for 'ip' and 'password')
+crudini --get --format=lines /etc/kolla/neutron-server/ml2_conf.ini genericswitch:$switch_name
+```
