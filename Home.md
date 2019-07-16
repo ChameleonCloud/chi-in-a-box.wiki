@@ -14,6 +14,7 @@
 
 1. On a node with access to the master database, run [`scripts/mysql_replication_snapshot`](https://github.com/ChameleonCloud/ansible-playbooks/blob/master/scripts/mysql_replication_snapshot). The script should write out a copy of the Keystone database to the working directory and also print the binlog position; take note of this position as you will need it later.
 1. Copy the Keystone database file to a node with access to the slave database.
+  > *Tip*: Use `scp -3 hostA:mysql_keystone_master-*.sql.gz hostB:` if there is no remote authentication set up between two sites; the `-3` flag instructs scp to use your local credentials to first download from hostA, then upload to hostB.
 1. On the node with access to the slave database, run [`scripts/mysql_replication_restore`](https://github.com/ChameleonCloud/ansible-playbooks/blob/master/scripts/mysql_replication_restore). This script takes in a path to the Keystone database snapshot and a binlog position. It will wipe away the slave Keystone database tables and replace it with values from the master, and then set up replication starting from the binlog position at which the snapshot was taken. Once this completes, the databases should be in sync again.
 1. Check `show slave status\G` on the slave to verify replication is working again.
 
