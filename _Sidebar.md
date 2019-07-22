@@ -1,5 +1,6 @@
-[Runbooks](./)
+### Getting started
 
-[Common solutions](./Common-solutions)
-
-[Instance networking diagnostics](./Instance-networking-diagnostics)
+### Operations
+- [Runbooks](./)
+- [Common solutions](./Common-solutions)
+- [Instance networking diagnostics](./Instance-networking-diagnostics)
