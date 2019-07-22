@@ -1,14 +1,17 @@
 ### Assumptions
 
-  - Compute nodes have IPMI-capable out of band (OOB) baseboard management controller (BMC). E.g. Dell iDRAC
-  - Controller node has been provisioned with CentOS 7
-  - `hostname` resolves to the Public/API address. The FQDN of the server is expected to be the same name that is resolved by the Public/API interface.
-  - This will be a single-controller installation. All services and endpoints will reside on one server.
+  - This will be an all-in-one installation. All services and endpoints will reside on one node. This node will not be reservable by users. The controller node should:
+    - be provisioned with a fresh install of CentOS 7
+    - have an FQDN (`hostname`) configured that resolves to the desired Public/API address.
+    - have SSH access to the switch or switches connecting the compute nodes, for multi-tenant networking
+    - provide at least two network interfaces. 10GbE is recommended.
+      - **em1**: Private (Rabbitmq, MariaDB, OpenStack internals, Neutron, IPMI)
+      - **em2**: Public (OpenStack APIs via HTTPS proxy, Horizon, Neutron external bridge)
+    - have a private IP address assigned on e.g. `em1`
   - Switches have been configured with appropriate VLAN settings (trunking of VLAN ranges)
-  - The controller node must have SSH access to the switch or switches connecting the compute nodes, for multi-tenant networking
-  - The controller node must provide at least two network interfaces. 10GbE is recommended.
-    - **em1**: Private (Rabbitmq, MariaDB, OpenStack internals, Neutron, IPMI)
-    - **em2**: Public (OpenStack APIs via HTTPS proxy, Horizon, Neutron external bridge)
+  - Reservable nodes have IPMI-capable out of band (OOB) baseboard management controller (BMC). E.g. Dell iDRAC
+  - At least 2 free IPv4 addresses are available on the control subnet (the same subnet the existing private IP for the controller node is on.)
+  - At least 2 free IPv4 addresses are available on the public subnet. In practice, many more are desired, as you will want users to be able to remotely connect to their nodes via Floating IPs, which are tied to a specific node.
 
 ## Step-by-step
 
