@@ -1,5 +1,3 @@
-# Runbooks
-
 ## `MySQLReplicationError`
 
 **Summary**: This error occurs when the MySQL slave server for some reason cannot replicate changes made to the master database.
