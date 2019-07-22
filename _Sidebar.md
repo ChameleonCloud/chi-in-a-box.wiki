@@ -1,4 +1,5 @@
 ### Getting started
+- [Installation guide](./Installation-guide)
 
 ### Operations
 - [Common solutions](./Common-solutions)
