@@ -22,7 +22,7 @@ If connectivity works over the private IP, then the problem likely exists somewh
 2. **Check IPTables rules on public network router**. This router is usually called "admin-router" and is owned by the `opentstack` admin project.
 
 ```shell
-public_router_id=$(openstack router show admin-router -f value -c ID)
+public_router_id=$(openstack router show admin-router -f value -c id)
 ip netns exec qrouter-$public_router_id iptables -t nat -vnL
 ```
 
