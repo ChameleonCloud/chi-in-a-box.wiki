@@ -5,7 +5,7 @@ During the course of provisioning the IP addresses on the interfaces will move t
 - Ensure the physical interface is added as a port on `br-ex` using `ovs-vsctl show`. This should be performed during the application of the `openvswitch`. If not, to manually add, try doing `docker exec openvswitch_db ovs-vsctl add-port br-ex <public_interface>`
 - Modify `/etc/sysconfig/network-script/ifcfg-<public_interface>` to make this persist on boot.
 
-#### Serial console doesn't work.
+#### Serial console doesn't work
 
 Check if those serial console bitrate match with each other: Serial-Over-LAN (BMC), OS setting, and Ironic's configuration.
 
