@@ -1,6 +1,6 @@
 ### Assumptions
 
-  - This will be an all-in-one installation. All services and endpoints will reside on one node. This node will not be reservable by users. The controller node should:
+  - This will be an all-in-one installation. All services and endpoints will reside on one node, called the _controller node_. This node will not be reservable by users. The controller node should:
     - be provisioned with a fresh install of CentOS 7
     - have an FQDN (`hostname`) configured that resolves to the desired Public/API address.
     - have SSH access to the switch or switches connecting the compute nodes, for multi-tenant networking
@@ -15,48 +15,15 @@
 
 ## Step-by-step
 
-The following steps assume an installation on a clean CentOS 7 machine, preferably with a private IP network address assigned (i.e. the way OpenStack is often set up.)
+The following steps assume an installation on a clean CentOS 7 machine, preferably with a private IP network address assigned (i.e. the way OpenStack is often set up.) You can choose to run the Ansible deployment from the same node that you are installing Chameleon to, or you can run it from a dedicated deployment node somewhere else. The deployment node requires Ansible and some other Python libraries; these will be installed for you automatically inside a virtualenv directory relative to the chi-in-a-box repo.
 
-1. Install puppet and r10k:
+1. Copy the `./example` directory to a new folder outside of the repo, preferably to a new Git repository. This will be your _site configuration_.
 
-  ```shell
-  yum install epel-release -y
-  yum install centos-release-openstack-ocata.noarch -y
-  yum install crudini git puppet puppet-server -y
-  yum update selinux-* nss curl libcurl -y
-  systemctl enable puppetmaster
-  systemctl start puppetmaster
-  gem install --no-rdoc --no-ri r10k -v 2.6.4
-  ```
+2. Edit at minimum your `globals.yml` and `hosts` file. The former is a set of variable overrides; you will need to at least enter some basic networking information here (the required fields are called out in the example.) For the `hosts` file you should enter the hostname of your target node.
 
-2. Determine your private ip address and fqdn:
+2. Run `./cc-ansible gen-passwords' to randomly generate passwords for your databases and service accounts.
 
-  ```shell
-  PRIVATE_IP=$(facter ipaddress)
-  FQDN=$(facter fqdn)
-  ```
-
-3. Add your private ip to `/etc/hosts` with the alias 'puppet'. One way to do this is:
-
-  ```shell
-  echo "$(facter ipaddress) puppet" >> /etc/hosts
-  ```
-
-4. Copy `manifest/settings.pp.example` to `manifests/settings.pp`. At minimum you'll need to specify the public and private network subnets for your controller node.
-
-5. Run `gensettings` script to (re-)populate `manifests/settings.pp` with randomized secrets.
-
-6. Use r10k to download puppet modules:
-
-  ```shell
-  r10k puppetfile install --puppetfile Puppetfile -v info
-  ```
-
-7. Run puppet agent via the `./puppet` wrapper script to install and configure the infrastructure pieces:
-
-  ```shell
-  ./puppet agent --test
-  ```
+3. Bootstrap your controller node with `./cc-ansible bootstrap-servers`. This will install Docker on your target node and put SELinux into permissive mode (currently [Kolla containers do not have working SELinux profiles.](https://bugs.launchpad.net/kolla-ansible/+bug/1797277))
 
 ### Node enrollment
 
