@@ -26,7 +26,18 @@ The following steps assume an installation on a clean CentOS 7 machine, preferab
 export CC_ANSIBLE_SITE=/opt/config
 ```
 
-3. Edit at minimum your `globals.yml` and `hosts` file. The former is a set of variable overrides; you will need to at least enter some basic networking information here (the required fields are called out in the example.) For the `hosts` file you should enter the hostname of your target node.
+3. Edit your `hosts` [Ansible inventory](https://docs.ansible.com/ansible/latest/user_guide/intro_inventory.html) to include a hostname for the node you are installing to.
+
+```shell
+# Enter hostname of your target node
+target=yourhost
+# Replace references in hosts inventory
+sed -i.bak "s/node1/$target/g" hosts
+# Replace host_vars
+mv host_vars/{node1,$target}
+```
+
+4. Update your `host_vars` file to include the correct names of the network interfaces you want to use. One interface should logically be connected to a private network; the other to the public Internet.
 
 4. Run `./cc-ansible gen-passwords' to randomly generate passwords for your databases and service accounts.
 
