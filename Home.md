@@ -20,4 +20,6 @@ We have identified demand for three types of scenarios in which users would like
 
 ## How do I get started?
 
-Check out our [Installation guide](./Installation-guide).
+Please contact us at contact@chameleoncloud.org if you are interested in running a Chameleon testbed, whether it be as an independent site or as an associate site.
+
+If you want to learn more about how the process works, please read our [Installation guide](./Installation-guide).
