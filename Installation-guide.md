@@ -19,11 +19,18 @@ The following steps assume an installation on a clean CentOS 7 machine, preferab
 
 1. Copy the `./example` directory to a new folder outside of the repo, preferably to a new Git repository. This will be your _site configuration_.
 
-2. Edit at minimum your `globals.yml` and `hosts` file. The former is a set of variable overrides; you will need to at least enter some basic networking information here (the required fields are called out in the example.) For the `hosts` file you should enter the hostname of your target node.
+2. Set the `CC_ANSIBLE_SITE` env var to point to this _site configuration_ path, for convenience. This will set a default for the `--site` parameter when running `cc-ansible` in the rest of the steps. Example:
 
-2. Run `./cc-ansible gen-passwords' to randomly generate passwords for your databases and service accounts.
+```
+# Consider adding this to your deploy user's login script
+export CC_ANSIBLE_SITE=/opt/config
+```
 
-3. Bootstrap your controller node with `./cc-ansible bootstrap-servers`. This will install Docker on your target node and put SELinux into permissive mode (currently [Kolla containers do not have working SELinux profiles.](https://bugs.launchpad.net/kolla-ansible/+bug/1797277))
+3. Edit at minimum your `globals.yml` and `hosts` file. The former is a set of variable overrides; you will need to at least enter some basic networking information here (the required fields are called out in the example.) For the `hosts` file you should enter the hostname of your target node.
+
+4. Run `./cc-ansible gen-passwords' to randomly generate passwords for your databases and service accounts.
+
+5. Bootstrap your controller node with `./cc-ansible bootstrap-servers`. This will install Docker on your target node and put SELinux into permissive mode (currently [Kolla containers do not have working SELinux profiles.](https://bugs.launchpad.net/kolla-ansible/+bug/1797277))
 
 ### Node enrollment
 
