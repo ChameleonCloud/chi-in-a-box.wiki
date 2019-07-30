@@ -2,5 +2,5 @@
 - [Installation guide](./Installation-guide)
 
 ### Operations
-- [Common solutions](./Common-solutions)
+- [Known issues](./Known-issues)
 - [Instance networking diagnostics](./Instance-networking-diagnostics)
