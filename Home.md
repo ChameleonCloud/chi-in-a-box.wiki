@@ -8,7 +8,7 @@ While a large part of CHI (**CH**\ ameleon **I**\ nfrastructure) is based on an 
   2. open source extensions made by the Chameleon team, both ones that are scheduled to be integrated into the original project (but have not been yet) and ones that are specific to the testbed
   3. new code written by the team released under the Apache License 2.0.
 
-### Who is it for?
+## Who is it for?
 
 We have identified demand for three types of scenarios in which users would like to use a packaging of Chameleon infrastructure:
 
@@ -17,3 +17,7 @@ We have identified demand for three types of scenarios in which users would like
   - **Chameleon Part-time Associate**: This scenario is similar to the Chameleon Associate but while the resources are available to the testbed users most of the time, the provider anticipates that they may want to take them offline for extended periods of time for other uses. In this scenario Chameleon support extends only to the time resources are available to the testbed.
 
   - **Independent Testbed**: In this scenario a provider wants to create a testbed that is in every way separate from Chameleon. This type of provider will use CHI for the core testbed services only and operate their user services (i.e., manage their own user accounts and/or projects, help desk, mailing lists and other communication channels, etc.), user portal, resource discovery, and appliance catalog (some of those services can in principle be left out at the cost of providing a less friendly interface to users). This scenario will be supported on a best effort basis only.
+
+## How do I get started?
+
+Check out our [Installation guide](./Installation-guide).
