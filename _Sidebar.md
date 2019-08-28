@@ -5,4 +5,5 @@
 
 ### Operations
 - [Known issues](./Known-issues)
+- [Certificate management](./Certificate-management)
 - [Instance networking diagnostics](./Instance-networking-diagnostics)
