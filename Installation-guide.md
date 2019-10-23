@@ -19,7 +19,7 @@ The following steps assume an installation on a clean CentOS 7 machine, preferab
 
 1. Initialize your [site configuration](./The-site-configuration) with `./cc-ansible init`. This will by default place the site configuration in `./site-config`. You can specify a different location with `--site <path>`.
 
-2. Set the `CC_ANSIBLE_SITE` env var to point to this _site configuration_ path, for convenience. This will set a default for the `--site` parameter when running `cc-ansible` in the rest of the steps. Example:
+2. Set the `CC_ANSIBLE_SITE` env var to point to this site configuration path, for convenience. This will set a default for the `--site` parameter when running `cc-ansible` in the rest of the steps. Example:
 
 ```
 # Consider adding this to your deploy user's login script
