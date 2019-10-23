@@ -17,7 +17,7 @@
 
 The following steps assume an installation on a clean CentOS 7 machine, preferably with a private IP network address assigned (i.e. the way OpenStack is often set up.) You can choose to run the Ansible deployment from the same node that you are installing Chameleon to, or you can run it from a dedicated deployment node somewhere else. The deployment node requires Ansible and some other Python libraries; these will be installed for you automatically inside a virtualenv directory relative to the chi-in-a-box repo.
 
-1. Copy the `./example` directory to a new folder outside of the repo, preferably to a new Git repository. This will be your _site configuration_.
+1. Initialize your _site configuration_ with `./cc-ansible init`. This will by default place the site configuration in `./site-config`. You can specify a different location with `--site <path>`.
 
 2. Set the `CC_ANSIBLE_SITE` env var to point to this _site configuration_ path, for convenience. This will set a default for the `--site` parameter when running `cc-ansible` in the rest of the steps. Example:
 
@@ -26,7 +26,7 @@ The following steps assume an installation on a clean CentOS 7 machine, preferab
 export CC_ANSIBLE_SITE=/opt/config
 ```
 
-3. Edit your `hosts` [Ansible inventory](https://docs.ansible.com/ansible/latest/user_guide/intro_inventory.html) to include a hostname for the node you are installing to.
+3. Edit the `hosts` [Ansible inventory](https://docs.ansible.com/ansible/latest/user_guide/intro_inventory.html) in your site configuration folder to include a hostname for the node you are installing to. (If you used `./cc-ansible init` this may have been done automatically for you.)
 
 ```shell
 # Enter hostname of your target node
@@ -37,9 +37,7 @@ sed -i.bak "s/node1/$target/g" hosts
 mv host_vars/{node1,$target}
 ```
 
-4. Update your `host_vars` file to include the correct names of the network interfaces you want to use. One interface should logically be connected to a private network; the other to the public Internet.
-
-4. Run `./cc-ansible gen-passwords' to randomly generate passwords for your databases and service accounts.
+4. Update your `host_vars` file to include the correct names of the network interfaces you want to use. One interface should logically be connected to a private network; the other to the public Internet. Typically `em1` is the former and `em2` is the latter, but you can also set up dedicated devices for this.
 
 5. Bootstrap your controller node with `./cc-ansible bootstrap-servers`. This will install Docker on your target node and put SELinux into permissive mode (currently [Kolla containers do not have working SELinux profiles.](https://bugs.launchpad.net/kolla-ansible/+bug/1797277))
 
