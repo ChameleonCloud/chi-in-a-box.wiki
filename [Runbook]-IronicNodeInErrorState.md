@@ -8,7 +8,7 @@
 
 **Temporary IPMI connectivity disruption**: In some cases, the power status of the node cannot be synced during a deployment or undeployment, and the node can enter an error state as a precaution. There is a [hammer](https://github.com/ChameleonCloud/hammers/blob/master/hammers/scripts/ironic_error_resetter.py) that should attempt to "reset" this state, as it can and does happen periodically simply due to network contention or interruption on the provisioning network.
 
-1. Check the "extra" field on the node: `openstack baremetal node show $node -f value -c extra | jq .`. A node that has been reset by the hammer will have a "hammer_error_resets" key with timestamps for each time a reset was performed.
+1. Check the "extra" field on the node: `openstack baremetal node show $node -f json | jq .extra`. A node that has been reset by the hammer will have a "hammer_error_resets" key with timestamps for each time a reset was performed.
 1. If there are more than [`max_attempts`](https://github.com/ChameleonCloud/hammers/blob/master/hammers/scripts/ironic_error_resetter.py#L146) (3 at time of writing), then this node could have an issue with its IPMI interface and should be put into maintenance.
 
 **IPMI interface failure**: If the node has a pattern of issues with IPMI, there could be an issue with the BMC, the IPMI NIC, or even the physical cable or connection on the switch that provides IPMI connectivity. All of these issues require maintenance of the node.
