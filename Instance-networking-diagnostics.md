@@ -56,7 +56,7 @@ ipmi_address=$(openstack baremetal node show -f json $node_id | jq -r .driver_in
 ipmiconsole -h $ipmi_address -u root -P
 ```
 
-Try logging in to the node via the console and seeing its IP address assignments using `ip addr`. If it does not have the static IP assigned, it is likely that DHCP failed when the node was booting.
+Try logging in to the node via the console and seeing its IP address assignments using `ip addr`. If it does not have the static IP assigned, it is likely that DHCP failed when the node was booting. Check the Neutron DHCP agent for errors. It may also help to simply kill the dnsmasq process for the network in question (they typically have the network UUID as part of their `ps` entry), or restart the entire DHCP agent, which should kill and restart all dnsmasq processes.
 
 2. **Check that the node's switch port has the right VLAN assigned.** If the instance hasn't been deleted, any switch configurations related to the instance should still be active. You will first need to figure out which switch the instance's node is physically connected to, and on which switchport. This can be figured out via Ironic. Once you know the switch port, you can check the switch to see if the Neutron network's VLAN is assigned to that switch port. If this is not the case, it is likely that the node has no connectivity.
 
