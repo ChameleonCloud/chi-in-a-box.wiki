@@ -5,9 +5,9 @@
     - have an FQDN (`hostname`) configured that resolves to the desired Public/API address.
     - have SSH access to the switch or switches connecting the compute nodes, for multi-tenant networking
     - provide at least two network interfaces. 10GbE is recommended.
-      - **em1**: Private (Rabbitmq, MariaDB, OpenStack internals, Neutron, IPMI)
-      - **em2**: Public (OpenStack APIs via HTTPS proxy, Horizon, Neutron external bridge)
-    - have a private IP address assigned on e.g. `em1`
+      - **eno1**: Private (Rabbitmq, MariaDB, OpenStack internals, Neutron, IPMI)
+      - **eno2**: Public (OpenStack APIs via HTTPS proxy, Horizon, Neutron external bridge)
+    - have a private IP address assigned on e.g. `eno1`
   - Switches have been configured with appropriate VLAN settings (trunking of VLAN ranges)
   - Reservable nodes have IPMI-capable out of band (OOB) baseboard management controller (BMC). E.g. Dell iDRAC
   - At least 2 free IPv4 addresses are available on the control subnet (the same subnet the existing private IP for the controller node is on.)
@@ -26,18 +26,17 @@ The following steps assume an installation on a clean CentOS 7 machine, preferab
 export CC_ANSIBLE_SITE=/opt/config
 ```
 
-3. Edit the `hosts` [Ansible inventory](https://docs.ansible.com/ansible/latest/user_guide/intro_inventory.html) in your site configuration folder to include a hostname for the node you are installing to. (If you used `./cc-ansible init` this may have been done automatically for you.)
+3. Edit the [Ansible inventory](https://docs.ansible.com/ansible/latest/user_guide/intro_inventory.html) in the `inventory` folder of your site configuration folder to include the hostname of the node you are installing to. (If you used `./cc-ansible init` this may have been done automatically for you.)
 
-```shell
-# Enter hostname of your target node
-target=yourhost
-# Replace references in hosts inventory
-sed -i.bak "s/node1/$target/g" hosts
-# Replace host_vars
-mv host_vars/{node1,$target}
+4. Update the "[host_vars](https://docs.ansible.com/ansible/latest/user_guide/intro_inventory.html#organizing-host-and-group-variables)" file for your host to include the correct names of the network interfaces you want to use. One interface should logically be connected to a private network; the other to the public Internet. Typically `eno1` is the former and `eno2` is the latter, but you can also set up dedicated devices for this. Example:
+
+```yaml
+# for host with hostname "chihost"
+# file: inventory/host_vars/chihost.yml
+---
+network_interface: eno1
+kolla_external_vip_interface: eno2
 ```
-
-4. Update your `host_vars` file to include the correct names of the network interfaces you want to use. One interface should logically be connected to a private network; the other to the public Internet. Typically `em1` is the former and `em2` is the latter, but you can also set up dedicated devices for this.
 
 5. Bootstrap your controller node with `./cc-ansible bootstrap-servers`. This will install Docker on your target node and put SELinux into permissive mode (currently [Kolla containers do not have working SELinux profiles.](https://bugs.launchpad.net/kolla-ansible/+bug/1797277))
 
