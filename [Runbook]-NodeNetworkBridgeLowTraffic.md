@@ -9,5 +9,6 @@
 1. `docker restart openvswitch_db`
 1. `docker restart openvswitch_vswitchd`
 1. `docker restart neutron_openvswitch_agent`
+1. A reconfiguration of OVS may also help: `./cc-ansible reconfigure --tags openvswitch`
 
 **Hardware error**: it's possible the issue is with the NIC. Check `dmesg` for errors.
