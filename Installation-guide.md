@@ -17,6 +17,17 @@
 
 The following steps assume an installation on a clean CentOS 7 machine, preferably with a private IP network address assigned (i.e. the way OpenStack is often set up.) You can choose to run the Ansible deployment from the same node that you are installing Chameleon to, or you can run it from a dedicated deployment node somewhere else. The deployment node requires Ansible and some other Python libraries; these will be installed for you automatically inside a virtualenv directory relative to the chi-in-a-box repo.
 
+### Install dependencies
+
+A few base dependencies are needed to get going, namely [jq](https://stedolan.github.io/jq/), Git, Python and pip, and the [virtualenv](https://packaging.python.org/key_projects/#virtualenv) package.
+
+```shell
+yum install -y epel-release
+yum install -y jq git python python-pip python-virtualenv
+```
+
+### Initialize site configuration
+
 1. Initialize your [site configuration](./The-site-configuration) with `./cc-ansible init`. This will by default place the site configuration in `./site-config`. You can specify a different location with `--site <path>`.
 
 2. Set the `CC_ANSIBLE_SITE` env var to point to this site configuration path, for convenience. This will set a default for the `--site` parameter when running `cc-ansible` in the rest of the steps. Example:
@@ -38,7 +49,19 @@ network_interface: eno1
 kolla_external_vip_interface: eno2
 ```
 
-5. Bootstrap your controller node with `./cc-ansible bootstrap-servers`. This will install Docker on your target node and put SELinux into permissive mode (currently [Kolla containers do not have working SELinux profiles.](https://bugs.launchpad.net/kolla-ansible/+bug/1797277))
+### Bootstrap nodes
+
+Bootstrap your controller node with `./cc-ansible bootstrap-servers`. This will install Docker on your target node and put SELinux into permissive mode (currently [Kolla containers do not have working SELinux profiles.](https://bugs.launchpad.net/kolla-ansible/+bug/1797277)).
+
+### Pull container images
+
+All Chameleon services are packaged as Docker containers and they need to be downloaded to your host machine(s) as a first step. This will take a while depending on your connection.
+
+```shell
+./cc-ansible pull
+```
+
+**Note**: the Chameleon Docker registry requires authentication. You can use any existing Chameleon account for this. Set the `docker_registry_username` to your Chameleon username and add your password as `docker_registry_password` by editing the passwords file with `./cc-ansible edit_passwords`
 
 ### Node enrollment
 
