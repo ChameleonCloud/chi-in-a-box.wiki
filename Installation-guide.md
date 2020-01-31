@@ -49,6 +49,12 @@ network_interface: eno1
 kolla_external_vip_interface: eno2
 ```
 
+5. Install a TLS certificate chain. This will be used by HAProxy to serve traffic on Chameleon/OpenStack APIs over HTTPS. An HAProxy PEM file is a concatenation of the certificate, any intermediate certificates in the chain, and then the private key:
+
+```shell
+cat certificate.crt intermediates.pem private.key > /etc/kolla/certificates/haproxy.pem
+```
+
 ### Bootstrap nodes
 
 Bootstrap your controller node with `./cc-ansible bootstrap-servers`. This will install Docker on your target node and put SELinux into permissive mode (currently [Kolla containers do not have working SELinux profiles.](https://bugs.launchpad.net/kolla-ansible/+bug/1797277)).
