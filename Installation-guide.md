@@ -17,13 +17,19 @@
 
 The following steps assume an installation on a clean CentOS 7 machine, preferably with a private IP network address assigned (i.e. the way OpenStack is often set up.) You can choose to run the Ansible deployment from the same node that you are installing Chameleon to, or you can run it from a dedicated deployment node somewhere else. The deployment node requires Ansible and some other Python libraries; these will be installed for you automatically inside a virtualenv directory relative to the chi-in-a-box repo.
 
-### Install dependencies
+### Set up host environment
 
 A few base dependencies are needed to get going, namely [jq](https://stedolan.github.io/jq/), Git, Python and pip, and the [virtualenv](https://packaging.python.org/key_projects/#virtualenv) package.
 
 ```shell
 yum install -y epel-release
 yum install -y jq git python python-pip python-virtualenv
+```
+
+If you plan to run the provisioning tools as a non-root user, you will need to allow access to Docker in some way. One easy way is to add the user to the `docker` group, though this effectively gives the user root access anyways. `sudoers` hacking is possible, though unsupported. You may simply need to allow `sudo` access and run all the following `./cc-ansible` commands via `sudo`.
+
+```shell
+sudo usermod -a -G docker $USER
 ```
 
 ### Initialize site configuration
