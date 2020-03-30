@@ -23,6 +23,14 @@ To get a list of open files and processes for a given user:
 lsof -u $user
 ```
 
+To kill anything being done by a user (this is *very* destructive :bomb:):
+
+```
+kill -9 $(lsof -t -u $user)
+```
+
+More fun `lsof` tips can be found [here](https://danielmiessler.com/study/lsof/).
+
 ## Open ports
 
 Check to see which ports are open for TCP (replace TCP with UDP to see UDP servers, though these will be common). -n disables reverse hostname resolution, and -P disables port naming.
@@ -33,8 +41,8 @@ lsof -nP -i -sTCP:LISTEN
 
 Check to see if any processes are listening on all interfaces. If one is, it will show up like this, with an asterisk in place of the bind address:
 
-```shell
-… TCP *:22 (LISTEN)
+```
+TCP *:22 (LISTEN)
 ```
 
 Anything listening on all interfaces will by default be accessible over the public Internet if the bare metal node has a Floating IP assigned.
