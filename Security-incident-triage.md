@@ -33,7 +33,7 @@ More fun `lsof` tips can be found [here](https://danielmiessler.com/study/lsof/)
 
 ## Open ports
 
-Check to see which ports are open for TCP (replace TCP with UDP to see UDP servers, though these will be common). -n disables reverse hostname resolution, and -P disables port naming.
+Check to see which ports are open for TCP (replace TCP with UDP to see UDP servers, though these will be common). `-n` disables reverse hostname resolution, and `-P` disables port naming.
 
 ```shell
 lsof -nP -i -sTCP:LISTEN
