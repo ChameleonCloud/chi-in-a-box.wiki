@@ -47,10 +47,10 @@ TCP *:22 (LISTEN)
 
 Anything listening on all interfaces will by default be accessible over the public Internet if the bare metal node has a Floating IP assigned.
 
-To close off a port, you can just stop the process that is listening on that port. If for some reason this is not sufficient, you can close the port via iptables. 
+To close off a port, you can just stop the process that is listening on that port. If for some reason this is not sufficient, you can close the port via iptables. You can use `hostname -I` to list all IP addresses assigned to the host and pick a particular one you want to whitelist for the port, and close off any connection to that port for any other destination:
 
 ```shell
-iptables -A OUTPUT -p tcp -d ! $(hostname -i) --dport $port -j DROP
+iptables -A OUTPUT -p tcp -d ! $ip --dport $port -j DROP
 ```
 
 To close all ports to any TCP request not bound for the private IP of the instance:
