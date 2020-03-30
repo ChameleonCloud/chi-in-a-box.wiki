@@ -53,10 +53,10 @@ To close off a port, you can just stop the process that is listening on that por
 iptables -A OUTPUT -p tcp -d ! $ip --dport $port -j DROP
 ```
 
-To close all ports to any TCP request not bound for the private IP of the instance:
+To close all ports to any TCP request not bound for a given IP:
 
 ```shell
-iptables -A OUTPUT -p tcp -d ! $(hostname -i) -j DROP
+iptables -A OUTPUT -p tcp -d ! $ip -j DROP
 ```
 
 You can save the rules so they persist across reboots, in case the user wants to keep using the node but you want to ensure some protection remains (by default rules are cleared on boot):
