@@ -1,3 +1,5 @@
+This page documents some useful snippets you can employ when trying to determine the nature of a compromised or malicious user-provisioned node.
+
 ## Current activity
 
 To get a list of all logged in users and what they're doing (and how many resources they're using) (yes it really is just "w"):
