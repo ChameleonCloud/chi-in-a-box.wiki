@@ -17,6 +17,8 @@ iftop # for network (might not be installed)
 ps aux
 ```
 
+> **Note**: Make sure you hold this open for a bit - do you see any weird processes? Something taking up a lot of resources, especially one that has a weird or very simple name?
+
 To get a list of open files and processes for a given user:
 
 ```shell
@@ -85,3 +87,21 @@ For commands executed in sudo, you can view the sudo logs:
 ```shell
 journalctl -e _COMM=sudo
 ```
+
+## Malicious processes
+
+If you've identified a weird looking process with `lsof`, `htop`, or similar, it can be helpful to figure out where it's coming from. Once you have the PID of the process, you can look up its executable via the `/proc` filesystem:
+
+```shell
+ls -l /proc/$PID/exe
+```
+
+Sometimes, to avoid detection, a malicious binary will start and then delete itself on the disk, retaining the running process in memory. You can tell if this has happened because the file entry will have "(deleted)" printed next to it in the output of `ls -l`. In this case, if you read the exe file, the kernel is giving you access to the open file/process directly.
+
+Wherever the binary contents are (either in /proc/$PID/exe directly, in the above case, or elsewhere on the filesystem, in the simpler case), you can safely generate a hash of its contents so that you can compare against known malicious hashes (this is how most simple anti-virus works.)
+
+```shell
+sha256sum /path/to/malicious/binary
+```
+
+Once you have the hash, you can search [VirusTotal](https://www.virustotal.com/gui/home/search) for it to see if there are matches. If more than 1 scanner report that it's malicious, it's a good chance it's a true positive. You can explore a bit more about what the file is on VirusTotal.
