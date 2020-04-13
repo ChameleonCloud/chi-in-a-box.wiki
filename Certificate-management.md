@@ -18,10 +18,10 @@ This should end up looking something like:
 [Your certificate]
 -----END CERTIFICATE-----
 -----BEGIN CERTIFICATE-----
-[Intermidate#1 certificate]
+[Intermidate#2 certificate]
 -----END CERTIFICATE-----
 -----BEGIN CERTIFICATE-----
-[Intermidate#2 certificate]
+[Intermidate#1 certificate]
 -----END CERTIFICATE-----
 -----BEGIN CERTIFICATE-----
 [Root certificate]
