@@ -30,7 +30,7 @@ This should end up looking something like:
 
 Most likely you will not need to add more than one intermediate certificate.
 
-Place your PEM file in `/etc/kolla/certificates/haproxy.pem` (TACC) or `/opt/config/chi_uc/certificates/haproxy.pem` (UC) and ensure it is not world-readable (`chmod 400`). Then, run a reconfiguration of HAProxy to copy the new certificate and restart HAProxy:
+Place your PEM file in `$site_config/certificates/haproxy.pem` and ensure it is not world-readable (`chmod 400`). Then, run a reconfiguration of HAProxy to copy the new certificate and restart HAProxy:
 
 ```shell
 ./cc-ansible reconfigure --tags haproxy
