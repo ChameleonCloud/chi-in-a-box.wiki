@@ -1,4 +1,4 @@
-All CHI-in-a-Box APIs and application endpoints are exposed over the public Internet via TLS-encrypted proxies served by HAProxy. A valid SSL certificate is needed for the `kolla_external_fqdn` you provide.
+All CHI-in-a-Box APIs and application endpoints are exposed over the public Internet via TLS-encrypted proxies served by HAProxy. A valid SSL certificate is needed for the `kolla_external_fqdn` you provide (by default, this will be, relative to your site configuration directory, `./certificates/haproxy.pem`).
 
 ## Updating certificates
 
@@ -30,7 +30,7 @@ This should end up looking something like:
 
 Most likely you will not need to add more than one intermediate certificate.
 
-Place your PEM file in `$site_config/certificates/haproxy.pem` and ensure it is not world-readable (`chmod 400`). Then, run a reconfiguration of HAProxy to copy the new certificate and restart HAProxy:
+Place your PEM file in `$site_config/certificates/haproxy.pem` (or whatever the value of `kolla_external_fqdn_cert`) and ensure it is not world-readable (`chmod 400`). Then, run a reconfiguration of HAProxy to copy the new certificate and restart HAProxy:
 
 ```shell
 ./cc-ansible reconfigure --tags haproxy
