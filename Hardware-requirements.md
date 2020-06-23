@@ -29,4 +29,14 @@ Bare metal provisioning on Chameleon at a high level requires access to IPMI for
 9. Restart the node via IPMI
 10. Node boots from local image and is assigned layer-3 addresses via DHCP on user's tenant network
 
+### Optional capabilities
+
+While not required, the following capabilities can be supported for a better user experience:
+
+* Serial console over LAN/VNC
+* Boot option (BIOS, UEFI) setting adjustment
+
+### Not enough support?
+
+These requirements are not set in stone; anything technically possible can be made a reality with some elbow grease and Python hacking. Let us know what you think.
 
