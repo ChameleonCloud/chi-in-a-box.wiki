@@ -16,7 +16,7 @@ Switch login credentials will be templated out as plain text into several root-o
 
 ## Bare metal nodes
 
-Bare metal provisioning on Chameleon at a high level requires access to IPMI for power/boot order management and the ability to PXE boot or accept remote virtual media. Typically a baseboard management controller's out-of-band Ethernet interface is used for IPMI operations, and this network is physically separated from the node's network interfaces. The full range of supported hardware is described in the documentation for [Ironic](https://docs.openstack.org/ironic/latest/admin/drivers.html), the provisioning engine used by CHI-in-a-Box. A typical bare metal provisioning workflow works like the following (see if your hardware can support something similar):
+Bare metal provisioning on Chameleon, at a high level, requires access to IPMI for power/boot order management and the ability to PXE boot or accept remote virtual media. Typically a baseboard management controller's out-of-band Ethernet interface is used for IPMI operations, and this network is physically separated from the node's network interfaces. The full range of supported hardware is described in the documentation for [Ironic](https://docs.openstack.org/ironic/latest/admin/drivers.html), the provisioning engine used by CHI-in-a-Box. A typical bare metal provisioning workflow works like the following (see if your hardware can support something similar):
 
 1. Set boot device to PXE
 2. Stage a ramdisk image over TFTP
