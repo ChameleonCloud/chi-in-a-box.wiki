@@ -1,6 +1,7 @@
 ### Getting started
 - [Installation guide](./Installation-guide)
 - [The site configuration](./The-site-configuration)
+- [Hardware requirements](./Hardware-requirements)
 - [Security considerations](./Security-considerations)
 - [`cc-ansible` command-line interface](./Command-line-interface)
 
