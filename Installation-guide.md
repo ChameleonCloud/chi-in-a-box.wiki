@@ -17,7 +17,7 @@
 
 The following steps assume an installation on a clean CentOS 7 machine, preferably with a private IP network address assigned (i.e. the way OpenStack is often set up.) You can choose to run the Ansible deployment from the same node that you are installing Chameleon to, or you can run it from a dedicated deployment node somewhere else. The deployment node requires Ansible and some other Python libraries; these will be installed for you automatically inside a virtualenv directory relative to the chi-in-a-box repo.
 
-### Set up host environment
+### 1. Set up host environment
 
 A few base dependencies are needed to get going, namely [jq](https://stedolan.github.io/jq/), Git, Python and pip, and the [virtualenv](https://packaging.python.org/key_projects/#virtualenv) package.
 
@@ -32,7 +32,7 @@ If you plan to run the provisioning tools as a non-root user, you will need to a
 sudo usermod -a -G docker $USER
 ```
 
-### Initialize site configuration
+### 2. Initialize site configuration
 
 1. Initialize your [site configuration](./The-site-configuration) with `./cc-ansible init`. This will by default place the site configuration in `./site-config`. You can specify a different location with `--site <path>`.
 
@@ -61,11 +61,11 @@ kolla_external_vip_interface: eno2
 cat certificate.crt intermediates.pem private.key > /etc/kolla/certificates/haproxy.pem
 ```
 
-### Bootstrap nodes
+### 3. Bootstrap nodes
 
 Bootstrap your controller node with `./cc-ansible bootstrap-servers`. This will install Docker on your target node and put SELinux into permissive mode (currently [Kolla containers do not have working SELinux profiles.](https://bugs.launchpad.net/kolla-ansible/+bug/1797277)).
 
-### Pull container images
+### 4. Pull container images
 
 All Chameleon services are packaged as Docker containers and they need to be downloaded to your host machine(s) as a first step. This will take a while depending on your connection.
 
@@ -75,7 +75,17 @@ All Chameleon services are packaged as Docker containers and they need to be dow
 
 **Note**: the Chameleon Docker registry requires authentication. You can use any existing Chameleon account for this. Set the `docker_registry_username` to your Chameleon username and add your password as `docker_registry_password` by editing the passwords file with `./cc-ansible edit_passwords`
 
-### Node enrollment
+### 5. Deploy container images
+
+Once the images are pulled, you can run the "deploy" phase, which sets up all the configuration for all the services and deploys them piece by piece.
+
+```shell
+./cc-ansible deploy
+```
+
+**Note**: if you encounter errors and need to re-run the deploy step, which is expensive, you can skip parts you know have already succeeded. You can watch the Ansible output to see which "role" (service) it is updating. If you know a certain role has completed successfully, you can try skipping it on the next run with the `--skip-tags` option, e.g. `--skip-tags keystone,nova` to skip the Keystone and Nova provisioning.
+
+### 6. Enroll bare metal nodes
 
 To enroll your nodes, we have provided a bootstrap script you can run against a configuration of nodes. To use this, first prepare some information about your nodes. You will need to pick a name for the node, know its (existing) IPMI address on the network (and be able to connect to this from the controller node already), its (existing) IPMI password, the MAC address for its NIC, the name of the switch it is connected to (which you have defined in `$neutron_ngs_switches` in your `settings.pp` file), and which switch port it is connected to. An example is:
 
