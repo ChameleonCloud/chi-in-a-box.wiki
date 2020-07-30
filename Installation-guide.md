@@ -94,7 +94,8 @@ To enroll your nodes, we have provided a bootstrap script you can run against a 
 ipmi_username = root
 ipmi_password = hopefully_not_default
 ipmi_address = 10.10.10.1
-ipmi_port = 623 # Optional, defaults to this value.
+# Optional, defaults to this value.
+ipmi_port = 623
 # Arbitrary terminal port; this is used to plumb a socat process to allow
 # reading and writing to a virtual console. It is just important that it does
 # not conflict with another node or host process.
