@@ -1,3 +1,5 @@
+> **Note**: this alert is out-of-date, as replication is not turned on for most deployments anymore. This runbook may be removed at a later date.
+
 **Summary**: This error occurs when the MySQL slave server for some reason cannot replicate changes made to the master database.
 
 **Consequences**: While there is any error, replication will not take place. This means that projects and users will not be mirrored to a secondary site, so users who registered after the replication stopped may find that they cannot properly log in to those sites (because their accounts are not in the secondary site's Keystone database.)
