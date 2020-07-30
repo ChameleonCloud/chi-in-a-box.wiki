@@ -9,7 +9,7 @@ This can happen if the `haproxy` user is somehow not configured for MariaDB. In 
   2. Login via `docker exec -it -uroot mariadb mysql`
   3. Update all of the `root` user passwords to your new password. Follow [MariaDB docs](https://mariadb.com/kb/en/set-password/) for how to do this.
 
-**If other database operations (like creating DB users for other OpenStack services) work, try manually creating the `haproxy` MariaDB user.
+**If other database operations (like creating DB users for other OpenStack services) work**: try manually creating the `haproxy` MariaDB user.
   1. Login via `docker exyec -it -uroot mariadb mysql -p` and provide the (unencrypted) root password (`database_password` in your passwords.yml).
   2. Create a `'haproxy'@'%'` user with an empty password. This is what the automation is supposed to do. Then perform a `GRANT USAGE ON *.* to 'haproxy'@'%'; FLUSH PRIVILEGES;`
   3. Log out of the MariaDB container. You can now try to redeploy HAProxy.
