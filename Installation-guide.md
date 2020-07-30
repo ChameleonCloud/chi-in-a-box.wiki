@@ -73,7 +73,7 @@ All Chameleon services are packaged as Docker containers and they need to be dow
 ./cc-ansible pull
 ```
 
-**Note**: the Chameleon Docker registry requires authentication. You can use any existing Chameleon account for this. Set the `docker_registry_username` to your Chameleon username and add your password as `docker_registry_password` by editing the passwords file with `./cc-ansible edit_passwords`
+> **Note**: the Chameleon Docker registry requires authentication. You can use any existing Chameleon account for this. Set the `docker_registry_username` to your Chameleon username and add your password as `docker_registry_password` by editing the passwords file with `./cc-ansible edit_passwords`
 
 ### 5. Deploy container images
 
@@ -83,11 +83,27 @@ Once the images are pulled, you can run the "deploy" phase, which sets up all th
 ./cc-ansible deploy
 ```
 
-**Note**: if you encounter errors and need to re-run the deploy step, which is expensive, you can skip parts you know have already succeeded. You can watch the Ansible output to see which "role" (service) it is updating. If you know a certain role has completed successfully, you can try skipping it on the next run with the `--skip-tags` option, e.g. `--skip-tags keystone,nova` to skip the Keystone and Nova provisioning.
+> **Note**: if you encounter errors and need to re-run the deploy step, which is expensive, you can skip parts you know have already succeeded. You can watch the Ansible output to see which "role" (service) it is updating. If you know a certain role has completed successfully, you can try skipping it on the next run with the `--skip-tags` option, e.g. `--skip-tags keystone,nova` to skip the Keystone and Nova provisioning.
 
-### 6. Enroll bare metal nodes
+### 6. Run post-deployment configuration
 
-To enroll your nodes, we have provided a bootstrap script you can run against a configuration of nodes. To use this, first prepare some information about your nodes. You will need to pick a name for the node, know its (existing) IPMI address on the network (and be able to connect to this from the controller node already), its (existing) IPMI password, the MAC address for its NIC, the name of the switch it is connected to (which you have defined in `$neutron_ngs_switches` in your `settings.pp` file), and which switch port it is connected to. An example is:
+Once the deployment is complete, there should be a more or less functional OpenStack deployment that you can log in to. However, much of the bare metal functionality will not work, as there are a few special entities necessary, namely:
+
+ - A provisioning network on its own VLAN, which Ironic must know about
+ - Access on that VLAN to the Ironic TFTP server
+ - A "baremetal" Nova flavor that is used to allow users to schedule bare metal deployments
+ - Ironic deploy images available in Glance that hold the deployment ramdisk/kernel
+ - A special "freepool" Nova aggregate used by Blazar to manage node reservations
+
+All of these will be provisioned by running the post-deploy script:
+
+```shell
+./cc-ansible post-deploy
+```
+
+### 7. Enroll bare metal nodes
+
+To enroll your nodes, we have provided an enrollment script you can run against a configuration of nodes. To use this, first prepare some information about your nodes. You will need to pick a name for the node, know its (existing) IPMI address on the network (and be able to connect to this from the controller node already), its (existing) IPMI password, the MAC address for its NIC, the name of the switch it is connected to (which you have defined in `switch_configs` in your `globals.yml` file), and which switch port it is connected to. An example is:
 
 ```
 [node01]
@@ -110,19 +126,11 @@ mac_address = 00:00:de:ad:be:ef
 Once you have this file (let's call it `nodes.conf`), you can kick off the bootstrap script:
 
 ```shell
-./scripts/bootstrap.sh nodes.conf
+./scripts/enroll_nodes nodes.conf
 ```
 
-This script will do many things, namely:
-
-  * Perform sanity checks that your environment is set up properly
-  * Download kernel and ramdisk images and add them to Glance (used for Ironic provisioning)
-  * Create a `baremetal` Nova flavor used for baremetal provisioning with Ironic
-  * Create a `freepool` Nova aggregate for use by the Blazar reservation system
-  * Enroll each node into Ironic and register its network port (so Neutron can hook it up to networks later)
-  * Add the node to Blazar to make it reservable
-  * Download Chameleon base images and add to your local Glance registry.
+This script will enroll each node into Ironic and register its network port (so Neutron can hook it up to networks later), as well as add the node to Blazar to make it reservable.
 
 Once all of this has completed successfully, you should have a working setup capable of performing baremetal provisioning.
 
-This bootstrap script is designed to be run multiple times in case you encounter failures; it should be safe to re-run.
+> **Note**: This enrollment script is designed to be run multiple times in case you encounter failures; it should be safe to re-run.
