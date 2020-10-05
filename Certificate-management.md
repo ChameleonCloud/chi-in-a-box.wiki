@@ -35,3 +35,7 @@ Place your PEM file in `$site_config/certificates/haproxy.pem` (or whatever the 
 ```shell
 ./cc-ansible reconfigure --tags haproxy
 ```
+
+## Debugging certificates
+
+If you're having trouble with your certs failing verification, [What's my Chain Cert](https://whatsmychaincert.com) is an excellent debugging tool and can help pinpoint issues such as an expired intermediate certificate.
