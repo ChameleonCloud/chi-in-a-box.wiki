@@ -6,6 +6,7 @@
 - [`cc-ansible` command-line interface](./Command-line-interface)
 
 ### Operations
+- [Hammers 🔨](./Hammers)
 - [Known issues](./Known-issues)
 - [Certificate management](./Certificate-management)
 - [Instance networking diagnostics](./Instance-networking-diagnostics)
