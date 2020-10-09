@@ -1,4 +1,4 @@
-CHI-in-a-Box comes with several automated periodic tasks called "hammers", which are intended to "whack" precise parts of the system back in to place, typically to resolve issues of state disagreements between some of the distributed services. Hammers also are and can be used for policy enforcement, e.g., terminating leases that are made but then never utilized.
+CHI-in-a-Box comes with several automated periodic tasks called "hammers", which are intended to "whack" (technical term) precise parts of the system back in to place, typically to resolve issues of state disagreements between some of the distributed services. Hammers also are and can be used for policy enforcement, e.g., terminating leases that are made but then never utilized.
 
 The [hammers](https://github.com/chameleoncloud/hammers) repository goes into more detail about what each of these hammers does, and why they exist.
 
