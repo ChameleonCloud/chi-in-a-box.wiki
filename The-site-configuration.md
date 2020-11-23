@@ -17,6 +17,16 @@ Federated identity allows a user to link existing identities and attributes acro
 #### Enabling Chameleon Identity Federation
 Before an associate site can enable federation, that site must obtain a client identifier from Chameleon administrators.
 
-1. Open a ticket in the [help desk](https://www.chameleoncloud.org/user/help/) explaining some details of the site institution and hardware. Chameleon staff will issue a Client ID for the site, which will need to be entered into the site configuration.
-1. The Client ID is configured in `globals.yml` as keystone_idp_client_id. To satisfy requirements of the deployment tool, the encrypted passwords file should set keystone_idp_client_secret should to "public".
-1. Use `reconfigure` to apply the changes and generate a new keystone domain called "chameleon". At this point, federated login should now be available on the site.
+- Open a ticket in the [help desk](https://www.chameleoncloud.org/user/help/) explaining some details of the site institution and hardware. Chameleon staff will issue a Client ID for the site, which will need to be entered into the site configuration.
+- The Client ID is configured in `globals.yml` as keystone_idp_client_id. To satisfy requirements of the deployment tool, the encrypted passwords file should set keystone_idp_client_secret should to "public".
+- Use `reconfigure` to apply the changes and generate a new keystone domain called "chameleon". At this point, federated login should now be available on the site.
+- Add the "admin" role an operator user.
+  - Find and take note of the desired user and group UUIDs. Be sure to query the user and project entities in the "chameleon" domain.
+
+        openstack user show --domain chameleon <username>
+
+        openstack project show --domain chameleon openstack
+
+  - Make the role assignment
+
+        openstack role add --user <user_uuid> --project <project_uudi> admin
