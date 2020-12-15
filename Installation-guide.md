@@ -1,7 +1,7 @@
 ### Assumptions
 
   - This will be an all-in-one installation. All services and endpoints will reside on one node, called the _controller node_. This node will not be reservable by users. The controller node should:
-    - be provisioned with a fresh install of CentOS 7
+    - be provisioned with a fresh install of CentOS 8 or Ubuntu 18.04 (Bionic) or 20.04 (Focal).
     - have an FQDN (`hostname`) configured that resolves to the desired Public/API address.
     - have SSH access to the switch or switches connecting the compute nodes, for multi-tenant networking
     - provide at least two network interfaces. 10GbE is recommended.
@@ -15,15 +15,17 @@
 
 ## Step-by-step
 
-The following steps assume an installation on a clean CentOS 7 machine, preferably with a private IP network address assigned (i.e. the way OpenStack is often set up.) You can choose to run the Ansible deployment from the same node that you are installing Chameleon to, or you can run it from a dedicated deployment node somewhere else. The deployment node requires Ansible and some other Python libraries; these will be installed for you automatically inside a virtualenv directory relative to the chi-in-a-box repo.
+The following steps assume an installation on a clean CentOS 8 machine, preferably with a private IP network address assigned (i.e. the way OpenStack is often set up.) You can choose to run the Ansible deployment from the same node that you are installing Chameleon to, or you can run it from a dedicated deployment node somewhere else. The deployment node requires Ansible and some other Python libraries; these will be installed for you automatically inside a virtualenv directory relative to the chi-in-a-box repo.
+
+> **Note**: it should be possible to install using Ubuntu 18.04 or 20.04 as well, but that is not actively tested by the Chameleon operations team at this time. If you try this, please report any issues to this repo so we can have a look! 🙇🏻 
 
 ### 1. Set up host environment
 
 A few base dependencies are needed to get going, namely [jq](https://stedolan.github.io/jq/), Git, Python and pip, and the [virtualenv](https://packaging.python.org/key_projects/#virtualenv) package.
 
 ```shell
-yum install -y epel-release
-yum install -y jq git python python-pip python-virtualenv
+dnf install -y epel-release
+dnf install -y jq git python3 python3-pip
 ```
 
 If you plan to run the provisioning tools as a non-root user, you will need to allow access to Docker in some way. One easy way is to add the user to the `docker` group, though this effectively gives the user root access anyways. `sudoers` hacking is possible, though unsupported. You may simply need to allow `sudo` access and run all the following `./cc-ansible` commands via `sudo`.
