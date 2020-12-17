@@ -118,6 +118,7 @@ ipmi_port = 623
 # reading and writing to a virtual console. It is just important that it does
 # not conflict with another node or host process.
 ipmi_terminal_port = 30133
+[node01.ports.eno1]
 switch_name = LeafSwitch01
 switch_port_id = Te 1/10/1
 mac_address = 00:00:de:ad:be:ef
@@ -128,10 +129,10 @@ mac_address = 00:00:de:ad:be:ef
 Once you have this file (let's call it `nodes.conf`), you can kick off the bootstrap script:
 
 ```shell
-./scripts/enroll_nodes nodes.conf
+chameleon node enroll --node-conf nodes.conf
 ```
 
-This script will enroll each node into Ironic and register its network port (so Neutron can hook it up to networks later), as well as add the node to Blazar to make it reservable.
+This script will enroll each node into Ironic and register its network port(s) (so Neutron can hook it up to networks later), as well as add the node to Blazar to make it reservable.
 
 Once all of this has completed successfully, you should have a working setup capable of performing baremetal provisioning.
 
