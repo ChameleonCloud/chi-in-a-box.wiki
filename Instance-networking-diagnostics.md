@@ -4,7 +4,7 @@
 
 ```shell
 # Get list of ports for instance
-instance=<instance_name_or_id>
+instance=<instance_id>
 ports=$(openstack port list --server $instance -f value -c ID)
 
 # Get static IP assignments (and Neutron network IDs)
