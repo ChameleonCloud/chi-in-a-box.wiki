@@ -11,6 +11,8 @@
 1. Check the "extra" field on the node: `openstack baremetal node show $node -f json | jq .extra`. A node that has been reset by the hammer will have a "hammer_error_resets" key with timestamps for each time a reset was performed.
 1. If there are more than [`max_attempts`](https://github.com/ChameleonCloud/hammers/blob/master/hammers/scripts/ironic_error_resetter.py#L146) (3 at time of writing), then this node could have an issue with its IPMI interface and should be put into maintenance.
 
+**Temporary API connectivity disruption**: Many OpenStack services are involved in instance tear-down (e.g., Keystone, Nova, Ironic, Neutron)--if any of those cannot be reached, the instance can fail to tear down.
+
 **IPMI interface failure**: If the node has a pattern of issues with IPMI, there could be an issue with the BMC, the IPMI NIC, or even the physical cable or connection on the switch that provides IPMI connectivity. All of these issues require maintenance of the node.
 
 ### Clearing the error state
