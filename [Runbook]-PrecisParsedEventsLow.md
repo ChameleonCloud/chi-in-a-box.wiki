@@ -10,4 +10,6 @@
 
 **Message queue is not binding to the OpenStack service exchange**: A queue named `experiment_precis_event_queue` needs to be bound to the OpenStack exchanges so that the messages can flow from the exchange (the source) to the queue (the destination). Use `rabbitmqctl list_bindings | grep precis` to check if the bindings exist.
 
+If the binding does not exist, re-running the `precis.yml` playbook should resolve it: `./cc-ansible --playbook playbooks/precis.yml`.
+
 **Experiment Precis event listener is broken**: check if the event listener container is running and check the logs for errors. 
