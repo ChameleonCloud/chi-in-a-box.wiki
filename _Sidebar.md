@@ -1,11 +1,14 @@
 ### Getting started
+
 - [Installation guide](./Installation-guide)
+- [QuickStart](./QuickStart)
 - [The site configuration](./The-site-configuration)
 - [Hardware requirements](./Hardware-requirements)
 - [Security considerations](./Security-considerations)
 - [`cc-ansible` command-line interface](./Command-line-interface)
 
 ### Operations
+
 - [Hammers 🔨](./Hammers)
 - [Known issues](./Known-issues)
 - [Certificate management](./Certificate-management)
