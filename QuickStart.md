@@ -48,7 +48,7 @@ It is recommended to use python virtual environments to install chi-in-a-box and
    This will place a default site configuration into `./site-config`. You can specify a different location by running
 
    ```bash
-    ./cc-ansible --site <path/to/config/dir> init
+    ./cc-ansible --site ../site-config init
    ```
 
 1. For example, running `./cc-ansible --site /opt/site-config init` should output:
