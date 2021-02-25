@@ -181,10 +181,11 @@ It is recommended to use python virtual environments to install chi-in-a-box and
    sudo usermod -a -G docker $USER
    ```
 
-   Log out and back in, and check your group membership using `groups`
+   Log out and back in, and check your group membership using:
 
    ```bash
-   cc adm wheel systemd-journal docker
+   groups
+   #cc adm wheel systemd-journal docker
    ```
 
 ## Verify Configuration with Pre-Checks
@@ -192,7 +193,7 @@ It is recommended to use python virtual environments to install chi-in-a-box and
 - kolla-ansible has a set of roles under `prechecks` to ensure that the system configuration is consistent and avoids known edge cases. Run these via the command
 
   ```bash
-  cc-ansible prechecks
+  ./cc-ansible prechecks
   ```
 
 - For example, if the subnets configured in `globals.yml` do not match your interfaces, an error will be thrown here.
