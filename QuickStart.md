@@ -167,6 +167,30 @@ It is recommended to use python virtual environments to install chi-in-a-box and
    keystone_idp_client_id: null
    ```
 
+1. To give nodes internet access, at lease one internal and one external network must be enabled.
+
+   ```yaml
+   neutron_networks:
+     - name: physnet1
+       on_demand_vlan_ranges:
+         - 200:250
+       reservable_vlan_ranges:
+         - 250:300
+       bridge_name: br-eth1
+       external_interface: eth1
+     - name: public
+       bridge_name: br-ex
+       external_interface: eth0
+       # This should be your public IP block assigned to your deployment.
+       cidr: 0.0.0.0/32
+   ```
+
+1. To enable bare metal provisioning, provide a vlan and subnet for ironic to use.
+
+   ```yaml
+   ironic_provisioning_network_vlan: 200
+   ironic_dnsmasq_dhcp_range: 10.51.0.0/24
+   ```
 ## Bootstrap the _control node_
 
 1. Bootstrap your controller node by running `./cc-ansible bootstrap-servers` With the default configuration, it would be:
