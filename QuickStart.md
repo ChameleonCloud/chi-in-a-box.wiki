@@ -260,7 +260,9 @@ Once the images are pulled, you can run the "deploy" phase, which sets up all th
 
 ### 6. Run post-deployment configuration
 
-Once the deployment is complete, there should be a more or less functional OpenStack deployment that you can log in to. However, much of the bare metal functionality will not work, as there are a few special entities necessary, namely:
+Once the deployment is complete, there should be a more or less functional OpenStack deployment that you can log in to. The admin credentials can be seen using `./cc-ansible view_passwords` under `keystone`
+
+However, much of the bare metal functionality will not work, as there are a few special entities necessary, namely:
 
 - A provisioning network on its own VLAN, which Ironic must know about
 - Access on that VLAN to the Ironic TFTP server
