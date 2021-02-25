@@ -151,7 +151,7 @@ It is recommended to use python virtual environments to install chi-in-a-box and
 
    Otherwise, provide a certificate matching the hostname, which must resolve to the chosen public IP.
 
-   The certificate must be placed in `/etc/kolla/certificates/haproxy.pem`
+   The certificate must be placed in `/etc/kolla/haproxy/certs.d/haproxy.pem` or `<site-config-dir>/certificates/haproxy.pem`
 
    An HAProxy PEM file is a concatenation of the certificate, any intermediate certificates in the chain, and then the private key.
 
