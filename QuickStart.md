@@ -128,7 +128,7 @@ It is recommended to use python virtual environments to install chi-in-a-box and
    kolla_external_vip_address: <IP of public interface>
    ```
 
-1. Otherwise, set
+   Otherwise, set
 
    ```yaml
    enable_haproxy: yes
@@ -142,7 +142,7 @@ It is recommended to use python virtual environments to install chi-in-a-box and
    kolla_enable_tls_external: no
    ```
 
-1. Otherwise, provide a certificate matching the hostname, which must resolve to the chosen public IP.
+   Otherwise, provide a certificate matching the hostname, which must resolve to the chosen public IP.
 
    The certificate must be placed in `/etc/kolla/certificates/haproxy.pem`
 
@@ -150,6 +150,14 @@ It is recommended to use python virtual environments to install chi-in-a-box and
 
    ```bash
    cat certificate.crt intermediates.pem private.key > /etc/kolla/certificates/haproxy.pem
+   ```
+
+1. If you haven't been provided a keystone_idp_client_id by your federated ID provider, disable it for now:
+
+   ```yaml
+   enable_keystone_federation: no
+   enable_keystone_federation_openid: no
+   keystone_idp_client_id: null
    ```
 
 ## Bootstrap the _control node_
