@@ -17,9 +17,14 @@ This is called the _all in one_ mode for kolla-ansible, and the host is referred
 - 8GB of RAM
 - 40GB of disk space
 
-### Additional Reqirements for Production Use
+### Credentials needed from the Chameleon Core team:
 
-- A publically resolvable hostname for the public Haproxy IP
+1. readonly password for chameleon docker registry
+1. IDP Client Credential for federation with Chameleon Keycloak
+
+### Additional Requirements for Production Use
+
+- A publicly resolvable hostname for the public Haproxy IP
 - A TLS certificate valid for that Hostname.
 
 ## Install Dependencies on the _controller node_
