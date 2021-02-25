@@ -125,6 +125,16 @@ It is recommended to use python virtual environments to install chi-in-a-box and
 
 ### `<site-config>/globals.yml`
 
+1. The following keys are mandatory for the install to complete. Set the values as appropriate to your setup.
+
+   ```yaml
+   openstack_region_name: CHI@XYZ
+   chameleon_site_name: xyz
+   
+   kolla_internal_vip_address: <spare IP on private subnet>
+   kolla_external_vip_address: <spare IP on public subnet>
+   ```
+
 1. To run without HAProxy in a development config
 
    ```yaml
@@ -133,15 +143,7 @@ It is recommended to use python virtual environments to install chi-in-a-box and
    kolla_external_vip_address: <IP of public interface>
    ```
 
-   Otherwise, set
-
-   ```yaml
-   enable_haproxy: yes
-   kolla_internal_vip_address: <spare IP on private subnet>
-   kolla_external_vip_address: <spare IP on public subnet>
-   ```
-
-1. To run without TLS
+1. To disable TLS
 
    ```yaml
    kolla_enable_tls_external: no
