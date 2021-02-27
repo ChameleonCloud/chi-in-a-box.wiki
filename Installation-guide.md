@@ -14,8 +14,10 @@ This will be an all-in-one installation. All services and endpoints will reside 
 
 ### Operating System
 
-Provision the _controller node_ with a fresh install of CentOS 8, Ubuntu 18.04 (Bionic), or 20.04 (Focal).
-This install is currently tested on CentOS 8 only.
+Provision the _controller node(s)_ with a fresh install of CentOS 8, Ubuntu 18.04 (Bionic), or 20.04 (Focal).
+This install is currently tested on CentOS 8 only. Some additional packages are required for each node:
+
+- Python 3
 
 ### Networks, Interfaces, and Subnets
 
