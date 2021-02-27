@@ -6,7 +6,7 @@ This is called the _all in one_ mode for kolla-ansible, and the host is referred
 
 ## Prerequisites
 
-- Host Operating system should be Centos8 (Ubuntu 18.04 should be ok, but is untested)
+- Host Operating system should be Centos8 (Ubuntu 18.04 should be ok, but is untested) and Python 3 should be installed using the standard package manager.
 - One "External" Network interface (save the name for later)
   - An IP address in a "Public Subnet" (Save the subnet for later)
   - At least one "Unused" address in that subnet to be used for the HAProxy VIP
