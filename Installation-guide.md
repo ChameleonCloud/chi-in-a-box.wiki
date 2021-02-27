@@ -17,7 +17,7 @@ This will be an all-in-one installation. All services and endpoints will reside 
 Provision the _controller node(s)_ with a fresh install of CentOS 8, Ubuntu 18.04 (Bionic), or 20.04 (Focal).
 This install is currently tested on CentOS 8 only. Some additional packages are required for each node:
 
-- Python 3
+- Python 3. *Note*: please try to install using the most "normal" method for your OS. Ansible has some assumptions about where it can find the Python executable during initial bootstrapping of a controller node.
 
 ### Networks, Interfaces, and Subnets
 
