@@ -19,7 +19,6 @@ This is called the _all in one_ mode for kolla-ansible, and the host is referred
 
 ### Credentials needed from the Chameleon Core team:
 
-1. readonly password for chameleon docker registry
 1. IDP Client Credential for federation with Chameleon Keycloak
 
 ### Additional Requirements for Production Use
@@ -235,7 +234,7 @@ It is recommended to use python virtual environments to install chi-in-a-box and
 
 All Chameleon services are packaged as Docker containers and they need to be downloaded to your host machine(s) as a first step. This will take a while depending on your connection.
 
-1. The Chameleon Docker registry requires authentication. Obtain the `read-only password` from your Chameleon site contact.
+1. The Chameleon Docker registry requires authentication. use the read-only password `kaQBdG9PRwlpTzknnhfGmvPf`
 1. run the following command, and set the value for key `docker_registry_password`
 
    ```bash
