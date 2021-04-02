@@ -9,6 +9,7 @@
 
 ### Operations
 
+- [Hardware management](./Hardware-management)
 - [Hammers 🔨](./Hammers)
 - [Known issues](./Known-issues)
 - [Certificate management](./Certificate-management)
