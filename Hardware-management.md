@@ -45,6 +45,53 @@ curl -XPOST --data-binary @- -H"x-auth-token: $token" "$endpoint/v1/hardware/" <
 JSON
 ```
 
+### Updating a node's availability
+
+It's possible to "block out" a period of time for a bare metal node so that users cannot reserve it. This can be useful for performing maintenance or managing/accessing the hardware outside of Chameleon. You can update a node's availability by PATCHing its /availability subresource.
+
+```
+# Note: obtain the hardware's $UUID by, e.g., GET /v1/hardware/
+curl -XPATCH --data-binary @- -H"x-auth-token: $token" "$endpoint/v1/hardware/$UUID" <<JSON
+[
+  {
+    "path": "/availability/-", 
+    "op": "add", 
+    "value": {
+      "start": "2021-05-01T00:00:00Z", 
+      "end": "2021-06-01T00:00:00Z"
+    }
+  }
+]
+JSON
+```
+
+To remove a previously-added window:
+```
+# Remove availability window at slot 0 (i.e., the first one in the list)
+curl -XPATCH --data-binary @- -H"x-auth-token: $token" "$endpoint/v1/hardware/$UUID" <<JSON
+[
+  {
+    "path": "/availability/0", 
+    "op": "remove"
+  }
+]
+JSON
+```
+
+To update an existing window:
+```
+# Remove availability window at slot 0 (i.e., the first one in the list)
+curl -XPATCH --data-binary @- -H"x-auth-token: $token" "$endpoint/v1/hardware/$UUID" <<JSON
+[
+  {
+    "path": "/availability/1/start", 
+    "op": "replace",
+    "value": "2021-05-07T00:00:00Z"
+  }
+]
+JSON
+```
+
 ## Hypervisor
 
 ⏳ Coming soon!
