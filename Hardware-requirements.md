@@ -1,3 +1,16 @@
+## Management Node(s)
+
+We strongly suggest that a management node used to run CHI-in-a-box meet or exceed the following specifications.
+Individual requirements can be worked around for a dev setup, but will cause significant operational issues in practice.
+
+Specifications:
+* CentOS8 Operating System, with python3 installed.
+* 8Gb of Ram
+* 40GB of disk space (scaling to more, depending on the number of user images created)
+* A dedicated network interface, connected to a publicly routable subnet, with at least 2 available public IPs.
+* A dedicated network interface, connected to the same l2 domain as any bare-metal nodes.
+* A dedicated network interface used to administer the management node.
+
 ## Network fabric
 
 Currently CHI-in-a-Box has built-in support for a variety of physical switches, including:
