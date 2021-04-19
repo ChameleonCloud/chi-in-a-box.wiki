@@ -38,7 +38,7 @@ It is recommended to use python virtual environments to install chi-in-a-box and
    ```bash
    sudo dnf install python3-devel libffi-devel gcc openssl-devel python3-libselinux python3-virtualenv jq
    # IMPORTANT: ensure /usr/bin/python resolves to Python 3!
-   alternatives --set python python3
+   alternatives --set python /usr/bin/python3
    # (check that /usr/bin/python is linked to python3, if not, use the sledgehammer below)
    #ln -sf /usr/bin/python3 /usr/bin/python
    #ln -sf /usr/bin/pip3 /usr/bin/pip
