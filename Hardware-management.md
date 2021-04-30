@@ -8,19 +8,32 @@ Bare metal nodes can be registered via Doni, the registration and inventory serv
 ./cc-ansible pull --tags doni && ./cc-ansible deploy --tags doni
 ```
 
-A Python client is in active development, but for the mean time, you can interact with the service directly.
-First, obtain an authentication token:
+The client, python-doniclient, integrates with the openstack commandline interface.
+Some commands must be run as an admin user, due to the possibility of exposing sensitive information.
 
-```shell
-token=$(openstack token issue -f value -c id)
-endpoint=$(openstack endpoint list --service doni --interface internal -f value -c URL)
-```
-
-Then, you can use the token to make requests via, e.g., cURL.
-
-```shell
+```shell-session
 # List all enrolled hardware
-curl -H"x-auth-token: $token" "$endpoint/v1/hardware/"
+openstack hardware list --max-width=120
++------+-------------------------------+---------------+-------------------------------+-------------------------------+
+| name | project_id                    | hardware_type | properties                    | uuid                          |
++------+-------------------------------+---------------+-------------------------------+-------------------------------+
+| c14  | b735ed5531514429af940ab12cb1c | baremetal     | {'baremetal_driver': 'ipmi',  | d168805d-5aff-4ac6-a881-31fac |
+|      | 51b                           |               | 'baremetal_resource_class':   | 6be1912                       |
+|      |                               |               | 'baremetal', 'ipmi_password': |                               |
+|      |                               |               | '************',               |                               |
+|      |                               |               | 'ipmi_terminal_port': 30114,  |                               |
+|      |                               |               | 'ipmi_username': 'root',      |                               |
+|      |                               |               | 'management_address':         |                               |
+|      |                               |               | '172.29.0.114'}               |                               |
+| c01  | b735ed5531514429af940ab12cb1c | baremetal     | {'baremetal_driver': 'ipmi',  | 1aaeeb0d-3c49-4921-9c24-d7b9f |
+|      | 51b                           |               | 'baremetal_resource_class':   | 5bc2022                       |
+|      |                               |               | 'baremetal', 'ipmi_password': |                               |
+|      |                               |               | '************',               |                               |
+|      |                               |               | 'ipmi_terminal_port':         |                               |
+|      |                               |               | '30101', 'ipmi_username':     |                               |
+|      |                               |               | 'root', 'management_address': |                               |
+|      |                               |               | '172.29.0.101'}               |                               |
++------+-------------------------------+---------------+-------------------------------+-------------------------------+
 ```
 
 ### Enrolling a bare metal node
@@ -29,20 +42,10 @@ You can enroll a bare metal hardware item by POSTing to the enroll endpoint with
 Enrolling the hardware will (1) configure the hardware for bare metal provisioning in the Ironic provisioning system and (2) make the node reservable by users in the Blazar reservation system.
 
 ```shell
-curl -XPOST --data-binary @- -H"x-auth-token: $token" "$endpoint/v1/hardware/" <<JSON
-{
-  "name": "node01",
-  "hardware_type": "baremetal",
-  "properties": {
-    "management_address": "$IPMI_ADDRESS",
-    "ipmi_username": "$IPMI_USERNAME",
-    "ipmi_password": "$IPMI_PASSWORD",
-    "interfaces": [
-      {"name": "eno1", "mac_address": "$ENO1_MAC_ADDRESS"}
-    ]
-  }
-}
-JSON
+openstack hardware create \
+--name node01 --hardware_type baremetal --mgmt_addr $IPMI_ADDRESS \
+--ipmi_username $IPMI_USERNAME --ipmi_password $IPMI_PASSWORD \
+--iface_add "name=eno1,mac=$ENO1_MAC_ADDRESS"
 ```
 
 ### Updating a node's availability
