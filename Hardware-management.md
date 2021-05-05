@@ -13,27 +13,53 @@ Some commands must be run as an admin user, due to the possibility of exposing s
 
 ```shell-session
 # List all enrolled hardware
-openstack hardware list --max-width=120
-+------+-------------------------------+---------------+-------------------------------+-------------------------------+
-| name | project_id                    | hardware_type | properties                    | uuid                          |
-+------+-------------------------------+---------------+-------------------------------+-------------------------------+
-| c14  | b735ed5531514429af940ab12cb1c | baremetal     | {'baremetal_driver': 'ipmi',  | d168805d-5aff-4ac6-a881-31fac |
-|      | 51b                           |               | 'baremetal_resource_class':   | 6be1912                       |
-|      |                               |               | 'baremetal', 'ipmi_password': |                               |
-|      |                               |               | '************',               |                               |
-|      |                               |               | 'ipmi_terminal_port': 30114,  |                               |
-|      |                               |               | 'ipmi_username': 'root',      |                               |
-|      |                               |               | 'management_address':         |                               |
-|      |                               |               | '172.29.0.114'}               |                               |
-| c01  | b735ed5531514429af940ab12cb1c | baremetal     | {'baremetal_driver': 'ipmi',  | 1aaeeb0d-3c49-4921-9c24-d7b9f |
-|      | 51b                           |               | 'baremetal_resource_class':   | 5bc2022                       |
-|      |                               |               | 'baremetal', 'ipmi_password': |                               |
-|      |                               |               | '************',               |                               |
-|      |                               |               | 'ipmi_terminal_port':         |                               |
-|      |                               |               | '30101', 'ipmi_username':     |                               |
-|      |                               |               | 'root', 'management_address': |                               |
-|      |                               |               | '172.29.0.101'}               |                               |
-+------+-------------------------------+---------------+-------------------------------+-------------------------------+
+openstack hardware list -f json
+[
+  {
+    "name": "c29",
+    "project_id": "e8ae724d28374d0fa15a0e16674b5c47",
+    "hardware_type": "baremetal",
+    "properties": {
+      "baremetal_driver": "ipmi",
+      "baremetal_resource_class": "baremetal",
+      "interfaces": [
+        {
+          "mac_address": "44:a8:42:16:f9:ea",
+          "name": "5979c547-810d-4876-b08d-81b48c33c715"
+        }
+      ],
+      "ipmi_password": "************",
+      "ipmi_terminal_port": 30129,
+      "ipmi_username": "root",
+      "management_address": "172.29.0.129"
+    },
+    "uuid": "1537122b-d019-4075-9b07-4e2b39e555a3"
+  },
+  {
+    "name": "c39",
+    "project_id": "e8ae724d28374d0fa15a0e16674b5c47",
+    "hardware_type": "baremetal",
+    "properties": {
+      "baremetal_driver": "ipmi",
+      "baremetal_resource_class": "baremetal",
+      "interfaces": [
+        {
+          "mac_address": "44:a8:42:15:ca:44",
+          "name": "8270f468-aa2e-4687-bf33-97a9412be4ba"
+        },
+        {
+          "mac_address": "44:a8:42:15:ca:46",
+          "name": "e023c3e4-b3bc-48a1-aa21-a5761ff5abc7"
+        }
+      ],
+      "ipmi_password": "************",
+      "ipmi_terminal_port": 30139,
+      "ipmi_username": "root",
+      "management_address": "172.29.0.139"
+    },
+    "uuid": "5d6ff05d-b959-40a5-8869-1994d37b5cb9"
+  }
+]
 ```
 
 ### Enrolling a bare metal node
