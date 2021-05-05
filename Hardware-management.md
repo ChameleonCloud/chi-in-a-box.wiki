@@ -95,10 +95,12 @@ You can enroll a bare metal hardware item by POSTing to the enroll endpoint with
 Enrolling the hardware will (1) configure the hardware for bare metal provisioning in the Ironic provisioning system and (2) make the node reservable by users in the Blazar reservation system.
 
 ```shell
-openstack hardware create \
---name node01 --hardware_type baremetal --mgmt_addr $IPMI_ADDRESS \
+openstack hardware create [--dry_run] \
+--name=test_3 --hardware_type baremetal \
+--mgmt_addr=$IPMI_ADDRESS \
 --ipmi_username $IPMI_USERNAME --ipmi_password $IPMI_PASSWORD \
---iface_add "name=eno1,mac=$ENO1_MAC_ADDRESS"
+--interface "name=foo,mac=ff:ff:ff:ff:ff:ff" \
+--interface "name=bar,mac=gg:gg:gg:gg:gg:gg"
 ```
 
 ### Updating a node's availability
