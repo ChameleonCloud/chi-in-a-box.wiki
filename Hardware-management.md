@@ -113,46 +113,21 @@ For each availability window, a maintenance lease is created in the reservation 
 
 ```shell
 # Note: obtain the hardware's $UUID by, e.g., openstack hardware list
-
-curl -XPATCH --data-binary @- -H"x-auth-token: $token" "$endpoint/v1/hardware/$UUID" <<JSON
-[
-  {
-    "path": "/availability/-", 
-    "op": "add", 
-    "value": {
-      "start": "2021-05-01T00:00:00Z", 
-      "end": "2021-06-01T00:00:00Z"
-    }
-  }
-]
-JSON
+openstack hardware set 4ea18b84-c182-48c5-ac23-3d6cdccd5ec1 \
+  availability --add 2021-05-01T00:00:00Z 2021-06-01T00:00:00Z
 ```
 
 To remove a previously-added window:
 ```shell
 # Remove availability window at slot 0 (i.e., the first one in the list)
-curl -XPATCH --data-binary @- -H"x-auth-token: $token" "$endpoint/v1/hardware/$UUID" <<JSON
-[
-  {
-    "path": "/availability/0", 
-    "op": "remove"
-  }
-]
-JSON
+openstack hardware set 4ea18b84-c182-48c5-ac23-3d6cdccd5ec1 --delete 0
 ```
 
 To update an existing window:
 ```shell
-# Remove availability window at slot 0 (i.e., the first one in the list)
-curl -XPATCH --data-binary @- -H"x-auth-token: $token" "$endpoint/v1/hardware/$UUID" <<JSON
-[
-  {
-    "path": "/availability/1/start", 
-    "op": "replace",
-    "value": "2021-05-07T00:00:00Z"
-  }
-]
-JSON
+# Update availability window at slot 0 (i.e., the first one in the list)
+openstack hardware set 4ea18b84-c182-48c5-ac23-3d6cdccd5ec1 \
+  availability --update 0 2021-05-01T00:00:00Z 2021-07-01T00:00:00Z
 ```
 
 ## Hypervisor
