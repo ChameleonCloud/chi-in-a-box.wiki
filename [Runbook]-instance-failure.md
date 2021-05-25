@@ -21,6 +21,8 @@ If these don't show an issue, its time to look at the logs. They can seen in `/v
 or via kibana at `<site_url>:5601`
 The credentials can be found in your site's ansible-vault
 
+If you see a conflict, reference https://github.com/ChameleonCloud/chi-in-a-box/wiki/%5BRunbook%5D-provider-conflict
+
 
 There are also some commands to check the health of all nodes at a site:
 
