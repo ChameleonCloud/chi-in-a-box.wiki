@@ -17,6 +17,10 @@ This can be caused by multiple reasons:
    openstack baremetal node undeploy <uuid>
    ```
 
+If these don't show an issue, its time to look at the logs. They can seen in `/var/log/kolla` on your admin node,
+or via kibana at `<site_url>:5601`
+The credentials can be found in your site's ansible-vault
+
 
 There are also some commands to check the health of all nodes at a site:
 
