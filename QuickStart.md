@@ -14,6 +14,7 @@ This is called the _all in one_ mode for kolla-ansible, and the host is referred
   - A private subnet defined.
   - An IP address assigned within that subnet.
   - At least one "Unused" address in that subnet to be used for the HAProxy VIP
+- One "extra" network interface, used for administration. IPMI or console access is an acceptable alternative.
 - 8GB of RAM
 - 40GB of disk space
 
@@ -133,14 +134,6 @@ It is recommended to use python virtual environments to install chi-in-a-box and
    
    kolla_internal_vip_address: <spare IP on private subnet>
    kolla_external_vip_address: <spare IP on public subnet>
-   ```
-
-1. To run without HAProxy in a development config
-
-   ```yaml
-   enable_haproxy: no
-   kolla_internal_vip_address: <IP of private interface>
-   kolla_external_vip_address: <IP of public interface>
    ```
 
 1. To disable TLS
