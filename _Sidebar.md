@@ -7,6 +7,10 @@
 - [Security considerations](./Security-considerations)
 - [`cc-ansible` command-line interface](./Command-line-interface)
 
+### Configuration examples
+
+- [Edge computing/container testbed](./Edge-computing-container-testbed)
+
 ### Operations
 
 - [Hardware management](./Hardware-management)
