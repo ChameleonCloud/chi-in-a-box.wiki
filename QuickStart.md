@@ -124,7 +124,7 @@ It is recommended to use python virtual environments to install chi-in-a-box and
   kolla_external_vip_interface: eno2
   ```
 
-### `<site-config>/globals.yml`
+### `<site-config>/defaults.yml`
 
 1. The following keys are mandatory for the install to complete. Set the values as appropriate to your setup.
 
@@ -220,7 +220,7 @@ It is recommended to use python virtual environments to install chi-in-a-box and
   ./cc-ansible prechecks
   ```
 
-- For example, if the subnets configured in `globals.yml` do not match your interfaces, an error will be thrown here.
+- For example, if the subnets configured in `defaults.yml` do not match your interfaces, an error will be thrown here.
 
 - Similarly, kolla-ansible is not compatible with the service `nscd`, and will require that it be disabled before succeeding.
 
@@ -271,7 +271,7 @@ All of these will be provisioned by running the post-deploy script:
 
 ### 7. Enroll bare metal nodes
 
-To enroll your nodes, we have provided an enrollment script you can run against a configuration of nodes. To use this, first prepare some information about your nodes. You will need to pick a name for the node, know its (existing) IPMI address on the network (and be able to connect to this from the controller node already), its (existing) IPMI password, the MAC address for its NIC, the name of the switch it is connected to (which you have defined in `switch_configs` in your `globals.yml` file), and which switch port it is connected to. An example is:
+To enroll your nodes, we have provided an enrollment script you can run against a configuration of nodes. To use this, first prepare some information about your nodes. You will need to pick a name for the node, know its (existing) IPMI address on the network (and be able to connect to this from the controller node already), its (existing) IPMI password, the MAC address for its NIC, the name of the switch it is connected to (which you have defined in `switch_configs` in your `defaults.yml` file), and which switch port it is connected to. An example is:
 
 ```ini
 [node01]
@@ -313,7 +313,7 @@ Rerunning the install can take a long time. You can speed this up by uncommentin
 
 ### Finding out what's failing
 
-Many times a failure is caused by a typo or missing line in globals.yml or your host configuration. Run `./cc-ansible deploy` with multiple `-v` flags to get line-by-line errors.
+Many times a failure is caused by a typo or missing line in defaults.yml or your host configuration. Run `./cc-ansible deploy` with multiple `-v` flags to get line-by-line errors.
 
 For example, on centos8, /etc/modules-load.d may not exist, and you'll get an error like `failed: [shermanm-chibox] (item=ip_vs) => {"ansible_loop_var": "item", "changed": false, "item": {"name": "ip_vs"}, "msg": "Destination /etc/modules does not exist !", "rc": 257}`
 
