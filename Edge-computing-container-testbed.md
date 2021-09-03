@@ -7,6 +7,8 @@ CHI-in-a-Box supports deploying a "flavor" of the Chameleon testbed optimized fo
 * Secure encrypted communication to enrolled devices over NAT and WAN--devices do not have to be colocated with the control plane
 * Various container-focused interfaces such as interactive console, remote log access, bind mounts and snapshots
 
+![](https://i.imgur.com/kMcTVJL.png)
+
 ### Pre-deployment
 
 > **Note**: Setup of encrypted Wireguard tunnels is a manual step currently. Future versions of CHI-in-a-Box will improve this.
