@@ -7,6 +7,40 @@ CHI-in-a-Box supports deploying a "flavor" of the Chameleon testbed optimized fo
 * Secure encrypted communication to enrolled devices over NAT and WAN--devices do not have to be colocated with the control plane
 * Various container-focused interfaces such as interactive console, remote log access, bind mounts and snapshots
 
+### Pre-deployment
+
+> **Note**: Setup of encrypted Wireguard tunnels is a manual step currently. Future versions of CHI-in-a-Box will improve this.
+
+The following guide uses `wireguard-tools` to simplify some steps of the tunnel setup and configuration, but this is not strictly required. To install this package:
+ 
+```shell
+apt-get install wireguard-tools
+```
+
+**Create the management tunnel.** This tunnel will carry management/system traffic between the control plane and the enrolled devices.
+
+```shell
+ip link add dev wg0 type wireguard
+# Pick any subnet that you wish; 10.1.10.0/24 is just an example
+ip addr add 10.1.10.1/24 dev wg1
+wg set wg0 private-key $(wg genkey)
+ip link set dev wg0 up
+# Show the current status
+wg show wg0
+```
+
+**Create the user tunnel.** This tunnel will carry user VxLAN traffic from the containers on the enrolled devices.
+
+```shell
+ip link add dev wg1 type wireguard
+# Pick any subnet that you wish; just ensure it doesn't conflict with the other tunnel(s).
+ip addr add 10.1.11.1./24 dev wg1
+wg set wg1 private-key $(wg genkey)
+ip link set dev wg1 up
+# Show the current status
+wg show wg1
+```
+
 ## Site configuration
 
 Here is a minimum viable configuration for an edge deployment:
@@ -74,38 +108,26 @@ enable_ironic: no
 enable_neutron_wireguard: yes
 ```
 
-### Post-deployment
+### `host_vars/<control>`
 
-The following guide uses `wireguard-tools` to simplify some steps of the tunnel setup and configuration, but this is not strictly required. To install this package:
- 
-```
-apt-get install wireguard-tools
-```
+The main control node should have interfaces set up in its host_vars file like this:
 
-**Create the management tunnel.** This tunnel will carry management/system traffic between the control plane and the enrolled devices.
+```yaml
+# The default interface for most traffic
+# (Should match the name of the interface on the "physnet1" physical network)
+network_interface: br_eno1
 
-```
-ip link add dev wg0 type wireguard
-# Pick any subnet that you wish; 10.1.10.0/24 is just an example
-ip addr add 10.1.10.1/24 dev wg1
-wg set wg0 private-key $(wg genkey)
-ip link set dev wg0 up
-# Show the current status
-wg show wg0
-```
+# Public APIs will be served on this interface via haproxy
+# (Should match the name of the interface on the "public" physical network)
+kolla_external_vip_interface: br_ex
 
-**Create the user tunnel.** This tunnel will carry user VxLAN traffic from the containers on the enrolled devices.
-
-```
-ip link add dev wg1 type wireguard
-# Pick any subnet that you wish; just ensure it doesn't conflict with the other tunnel(s).
-ip addr add 10.1.11.1./24 dev wg1
-wg set wg1 private-key $(wg genkey)
-ip link set dev wg1 up
-# Show the current status
-wg show wg1
+# User VxLAN traffic will be served on this interface
+# (See notes on Wireguard in post-deployment; this should match the name of the "user" tunnel interface.)
+tunnel_interface: wg1
 ```
 
 ### Device enrollment
 
-**Note**: currently devices must be enrolled by site operators via a not-very-streamlined process. The [Chameleon Edge SDK](https://github.com/chameleoncloud/python-chi-edge) is under active development and will be 100% responsible for device enrollment in the future, both ensuring that the devices have all required software installed and are securely connected to the central control plane.
+> **Note**: currently devices must be enrolled by site operators via a not-very-streamlined process. The [Chameleon Edge SDK](https://github.com/chameleoncloud/python-chi-edge) is under active development and will be 100% responsible for device enrollment in the future, both ensuring that the devices have all required software installed and are securely connected to the central control plane.
+
+If you've gotten this far, ask the Chameleon operators about the current state-of-the-art for device enrollment as it's rapidly evolving.
