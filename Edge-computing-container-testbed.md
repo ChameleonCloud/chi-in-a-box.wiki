@@ -128,7 +128,7 @@ kolla_external_vip_interface: br_ex
 tunnel_interface: wg1
 ```
 
-### Device enrollment
+## Device enrollment
 
 > **Note**: currently devices must be enrolled by site operators via a not-very-streamlined process. The [Chameleon Edge SDK](https://github.com/chameleoncloud/python-chi-edge) is under active development and will be 100% responsible for device enrollment in the future, both ensuring that the devices have all required software installed and are securely connected to the central control plane.
 
