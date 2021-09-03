@@ -4,7 +4,7 @@ Every CHI-in-a-Box deployment is highly configurable, though many settings are d
 - an [Ansible inventory](https://docs.ansible.com/ansible/latest/user_guide/intro_inventory.html)
 - an [Ansible Vault](https://docs.ansible.com/ansible/latest/user_guide/vault.html) password file
 - an (encrypted) [passwords](https://docs.openstack.org/kolla-ansible/latest/user/quickstart.html#kolla-passwords) YAML file
-- a [globals](https://docs.openstack.org/kolla-ansible/latest/user/quickstart.html#kolla-globals-yml) YAML file, used to configure most settings
+- a `defaults.yaml` file used to configure most settings. These defaults apply in a low-priority and can be overridden via Ansible inventory host_vars or group_vars.
 - an (optional) post-deploy YAML file, which is an Ansible playbook that can be run after normal post-deploy steps via `cc-ansible post-deploy`. This is a useful place to put additional settings that need to be invoked via Ansible, such as setting up tagged VLAN interfaces or custom firewall rules.
 
 An example configuration is located in the CHI-in-a-Box repo at `./site-config.example`.
@@ -12,6 +12,7 @@ An example configuration is located in the CHI-in-a-Box repo at `./site-config.e
 ## Optional Configuration
 ### Chameleon Identity Federation
 #### What is Identity Federation?
+
 Federated identity allows a user to link existing identities and attributes across multiple distinct systems. In practice, this allows an operator to configure a system to allow access to users from other systems. Chameleon Identity Federation allows existing Chameleon users access to the configured associate site. This allows the site operator to leverage all of the infrastructure that the Chameleon project has built for handling user, project, and allocation management through the [Chameleon Portal](https://chameleoncloud.org).
 
 #### Enabling Chameleon Identity Federation
