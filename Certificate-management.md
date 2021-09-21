@@ -4,7 +4,7 @@ All CHI-in-a-Box APIs and application endpoints are exposed over the public Inte
 
 ### Setup
 
-In order to use the LetsEncrypt method, you must first ensure the LetsEncrypt agents are enabled in your deployment:
+In order to use the LetsEncrypt method, you must first enable the LetsEncrypt agents for your deployment:
 
 ```yaml
 enable_letsencrypt: yes
@@ -34,7 +34,7 @@ docker restart haproxy
 
 ### Certificate renewal
 
-Any LetsEncrypt certificates will be automatically renewed. **However**, haproxy will not automatically restart to ensure it picks up the new certificates (see [https://github.com/ChameleonCloud/chi-in-a-box/issues/125](#125)). For the time being, you may wish to set up a periodic task to restart haproxy every few weeks.
+Any LetsEncrypt certificates will be automatically renewed. **However**, HAProxy will not automatically restart when this happens, meaning it will not detect or pick up the new certificates (see [https://github.com/ChameleonCloud/chi-in-a-box/issues/125](#125)). For the time being, you may wish to set up a periodic task to restart HAProxy every few weeks.
 
 ## Bring your own certificate
 
