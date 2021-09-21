@@ -1,7 +1,44 @@
-All CHI-in-a-Box APIs and application endpoints are exposed over the public Internet via TLS-encrypted proxies served by HAProxy. A valid SSL certificate is needed for the `kolla_external_fqdn` you provide (by default, this will be, relative to your site configuration directory, `./certificates/haproxy.pem`).
+All CHI-in-a-Box APIs and application endpoints are exposed over the public Internet via TLS-encrypted proxies served by HAProxy. A valid SSL certificate is needed for the `kolla_external_fqdn` you provide. You can use either an automated LetsEncrypt workflow or provide a certificate you have obtained from another certificate authority (by default, this will be, relative to your site configuration directory, `./certificates/haproxy.pem`).
 
-## Updating certificates
+## LetsEncrypt
 
+### Setup
+
+In order to use the LetsEncrypt method, you must first ensure the LetsEncrypt agents are enabled in your deployment:
+
+```yaml
+enable_letsencrypt: yes
+letsencrypt_domains:
+  - "{{ kolla_external_fqdn }}"
+```
+
+Ensure the agents are deployed before proceeding:
+
+```shell
+./cc-ansible deploy --tags letsencrypt
+```
+
+### Initial certificate generation
+
+Currently, the initial certificate generation is not yet automated ([https://github.com/ChameleonCloud/chi-in-a-box/issues/116](#116)). You must perform the following steps:
+
+```shell
+# Stop the haproxy container (this will bring down all HTTP services temporarily).
+# This needs to happen to allow the HTTP-01 ACME check to pass for domain verification.
+docker stop haproxy
+# Request the initial certificate
+docker exec -it letsencrypt_certbot certbot certonly -d <domain> --agree-tos
+# If all goes well, restart haproxy
+docker restart haproxy
+```
+
+### Certificate renewal
+
+Any LetsEncrypt certificates will be automatically renewed. **However**, haproxy will not automatically restart to ensure it picks up the new certificates (see [https://github.com/ChameleonCloud/chi-in-a-box/issues/125](#125)). For the time being, you may wish to set up a periodic task to restart haproxy every few weeks.
+
+## Bring your own certificate
+
+When providing your own certificate file, care must be taken to format it for HAProxy.
 HAProxy requires a PEM file with the following information, concatenated in order:
 
 1. Your private key
