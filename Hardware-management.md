@@ -99,9 +99,40 @@ openstack hardware create [--dry_run] \
 --name=test_3 --hardware_type baremetal \
 --mgmt_addr=$IPMI_ADDRESS \
 --ipmi_username $IPMI_USERNAME --ipmi_password $IPMI_PASSWORD \
---interface "name=foo,mac=ff:ff:ff:ff:ff:ff" \
---interface "name=bar,mac=gg:gg:gg:gg:gg:gg"
+--interface "name=foo,mac_address=ff:ff:ff:ff:ff:ff" \
+--interface "name=bar,mac_address=gg:gg:gg:gg:gg:gg"
 ```
+
+
+### Bulk Imports
+
+You can also import a large set of nodes via a single command. The hardware info must be in a json file structured as follows:
+
+
+```json
+[
+  {
+    "name": "<node_name_1>",
+    "hardware_type": "baremetal",
+    "properties": {
+      "interfaces": [
+         { "name": "<eth0>", "mac_address": "<ff:ff:ff:ff:ff:ff>" },
+         { "name": "<eth1>", "mac_address": "<aa:aa:aa:aa:aa:aa>" },
+      ],
+      "ipmi_username": "<USERNAME>",
+      "ipmi_password": "<PASSWORD>",
+      "ipmi_terminal_port": <unique_port_number>,
+      "management_address": "<mgmt_ip_addr>",
+      "baremetal_deploy_kernel_image": "<glance_uuid>",
+      "baremetal_deploy_ramdisk_image": "<glance_uuid>"
+    }
+  },
+  {
+     #node 2 info...
+  }
+]
+```
+
 
 ### Updating a node's availability
 
