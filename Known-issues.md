@@ -34,27 +34,52 @@ This can happen for _many_ reasons. Check a few things:
 - Is the node in maintenance mode? (It must be set to the "available" status for Nova to consider it.)
 - Does the node have enough space on the file system? It must have more than the space defined in the `baremetal` Nova flavor (we set this to a low value on purpose; 20Gb).
 
-#### Drucut refuse to continue because PXE sets both static IP and DHCP(BOOTIF) when booting deploy ramdisk
+#### Can't rename a Nova hypervisor or Zun compute node
 
-This looks like this:
+If the hostname on a Nova or Zun compute node changes, it can be very difficult to figure out how to "flush out" the old hostname. The system will cache it in some unexpected places. The following procedures should wipe it out. Importantly, existing service containers **must** be stopped and removed in order to prompt a recreate; otherwise the container will still have the hostname it was originally created with, which will be stale.
 
+##### Nova hypervisors
+
+Ensure you have already set the hostname to its new value.
+
+Run the following on the compute node:
+
+```shell
+for c in $(sudo docker container ls -a --filter name=nova --format "{{.Names}}"); do
+  sudo docker stop $c && sudo docker rm $c
+done
 ```
-dracut: FATAL: For argument 'ip=10.20.30.9:10.20.30.254:10.20.30.254:255.255.255.0'
-Sorry, setting client-ip does not make sense for 'dhcp'           
-dracut: Refusing to continue
+
+Run the following on the control node:
+
+```shell
+export OS_COMPUTE_API_VERSION=2.53
+for uuid in $(openstack compute service list --service nova-compute -f value -c ID); do
+  openstack compute service delete $uuid
+  openstack resource provider delete $uuid
+done
 ```
 
-- Modify `/usr/lib/python2.7/site-packages/ironic/drivers/modules/pxe_config.template`; modify line 6 (`ipappend 3`) to `ipappend 2` ([reference](https://www.syslinux.org/wiki/index.php?title=SYSLINUX#SYSAPPEND_bitmask)).
+Finally, run the following on the deploy node:
 
-#### Can't connect to Docker containers over published ports
-
-If iptables rules are flushed while the Docker daemon is running, several chains required by Docker to function are wiped out. This can cause problems where containers do not have external connectivity or cannot restart. This seems to only affect containers running on their own network (not using `--net=host`).
-
-If you are able to restart the Docker daemon safely, a `systemctl restart docker` should do the trick. However, this will stop all containers on the machine and that's often not what we want to do. Another solution is to re-add some Docker iptables chains manually:
-
+```shell
+./cc-ansible upgrade --tags nova
 ```
-iptables -N DOCKER
-iptables -N DOCKER-ISOLATION-STAGE-1
-iptables -N DOCKER-ISOLATION-STAGE-2
-iptables -t nat -N DOCKER
+
+##### Zun compute node
+
+Ensure you have already set the hostname to its new value.
+
+Run the following on the compute node:
+
+```shell
+for c in $(sudo docker container ls -a --filter name=zun --format "{{.Names}}"); do
+  sudo docker stop $c && sudo docker rm $c
+done
+```
+
+Finally, run the following on the deploy node:
+
+```shell
+./cc-ansible upgrade --tags zun
 ```
