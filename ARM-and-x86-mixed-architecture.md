@@ -30,9 +30,25 @@ ipxe_bootfile_name_by_arch = aarch64:aarch64/snponly.efi
 
 ## Post-config
 
-Copy the iPXE binary from the latest CHI-in-a-Box releases.
+1. Copy the iPXE binary from the [v2021-11.01 CHI-in-a-Box release](https://github.com/ChameleonCloud/chi-in-a-box/releases/tag/v2021-11.01). You must deploy the EFI images to **all** Ironic conductor nodes (usually there is only one.) The Ironic conductor must already be running for this to succeed because it uses a `docker cp`.
 
 ```shell
 tar xf $ipxe_tarball aarch64/snponly.efi
 docker cp aarch64/. ironic_conductor/tftpboot/aarch64/
+```
+
+2. Upload the IPA kernel and ramdisk images from the [v2021-11.01 CHI-in-a-Box release](https://github.com/ChameleonCloud/chi-in-a-box/releases/tag/v2021-11.01) to your site:
+
+```shell
+openstack image create --file ironic-python-agent.initramfs ironic-python-agent.initramfs-aarch64
+# Note the UUID of the image, it is used as $ramdisk_uuid later
+
+openstack image create --file ironic-python-agent.kernel ironic-python-agent.kernel-aarch64
+# Note the UUID of the image, it is used as $kernel_uuid later
+```
+
+3. Configure your ARM nodes to deploy with the ARM64-compiled IPA image, and also set the architecture on the node, which will help iPXE understand it is an ARM node at boot time.
+
+```shell
+openstack hardware set --architecture aarch64 --deploy_kernel $kernel_uuid --deploy_ramdisk $ramdisk_uuid $node
 ```
