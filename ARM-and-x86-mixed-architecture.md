@@ -54,3 +54,7 @@ openstack image create --file ironic-python-agent.kernel ironic-python-agent.ker
 ```shell
 openstack hardware set --architecture aarch64 --deploy_kernel $kernel_uuid --deploy_ramdisk $ramdisk_uuid $node
 ```
+
+## Verification
+
+You should now be able to reserve and provision an ARM node in your environment in addition to any existing x86 nodes, which should remain operational.
