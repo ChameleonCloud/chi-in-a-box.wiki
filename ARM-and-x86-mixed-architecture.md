@@ -40,10 +40,10 @@ docker cp aarch64/. ironic_conductor/tftpboot/aarch64/
 2. Upload the IPA kernel and ramdisk images from the [v2021-11.01 CHI-in-a-Box release](https://github.com/ChameleonCloud/chi-in-a-box/releases/tag/v2021-11.01) to your site:
 
 ```shell
-openstack image create --file ironic-python-agent.initramfs ironic-python-agent.initramfs-aarch64
+openstack image create --file ironic-python-agent-aarch64.initramfs ironic-python-agent-aarch64.initramfs
 # Note the UUID of the image, it is used as $ramdisk_uuid later
 
-openstack image create --file ironic-python-agent.kernel ironic-python-agent.kernel-aarch64
+openstack image create --file ironic-python-agent-aarch64.kernel ironic-python-agent-aarch64.kernel
 # Note the UUID of the image, it is used as $kernel_uuid later
 ```
 
