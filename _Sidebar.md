@@ -9,6 +9,7 @@
 
 ### Configuration examples
 
+- [ARM/x86 mixed architecture](./ARM-x86-mixed-architecture)
 - [Edge computing/container testbed](./Edge-computing-container-testbed)
 
 ### Operations
