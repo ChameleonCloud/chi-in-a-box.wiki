@@ -33,10 +33,9 @@ This is called the _all in one_ mode for Kolla-Ansible, and the host is referred
   - While Chameleon users must be sponsored by an approved project, they might not be US citizens. Please make sure that your security policies permit this.
   - The floating-ips used by nodes and router interfaces may be sending arbitrary traffic, opening common ports, or other tasks that commonly trigger network security alerts. While our policies forbid malicious action, many common research use-cases can mimic this. Therefore, please ensure that your network ACLs have a "permit-all" rule applied to the floating-ip range, and that you have an arrangement with your network team on how to handle abuse and alerts.
 
-  
+## Controller Node Prerequisites
 
-## Controller node Prerequisites
-- Controller node should have one of the following operating systems installed
+- The Controller Node should have one of the following operating systems installed
   - Ubuntu 18.04 X86_64
   - Centos8 X86_64
   - Centos7 X86_64 (being deprecated soon, do not use for new deployments)
@@ -46,24 +45,58 @@ This is called the _all in one_ mode for Kolla-Ansible, and the host is referred
 - At least 2 network interfaces, referred to as "public" and "internal"
   - the public interface must be on a subnet reachable via the public internet (ipv4)
   - the private interface must be connected to the managed switch
-
-
-
-- One "External" Network interface (save the name for later)
-  - An IP address in a "Public Subnet" (Save the subnet for later)
-  - At least one "Unused" address in that subnet to be used for the HAProxy VIP
-- One "Internal" Network interface
-  - A private subnet defined.
-  - An IP address assigned within that subnet.
-  - At least one "Unused" address in that subnet to be used for the HAProxy VIP
-- One "extra" network interface, used for administration. IPMI or console access is an acceptable alternative.
 - 8GB of RAM
-- 40GB of disk space
+- 100GB of disk space (you can start with 40GB, but will quickly need more when saving user images)
 
 ### Additional Requirements for Federated Accounts
+
 - IDP Client Credential for federation with Chameleon Keycloak (Request from Chameleon Core team)
 - A publicly resolvable hostname for the public Haproxy IP
 - A TLS certificate valid for that Hostname.
+
+## Configure networking on the controller node
+
+If you are only using two interfaces, you must do some additional configuration to avoid losing access during install (and other, hard to debug issues) [The full context is documented here](https://github.com/ChameleonCloud/chi-in-a-box/wiki/HostNetworking)
+
+We must provide 4 interfaces to the OpenStack configuration, but have only defined "public" and "internal" so far.
+- Public API interface
+- Private API interface
+- Public neutron interface
+- Private neutron interface
+
+To share them safely:
+
+1. Create a bridge named br-public, adding the public interface as a member
+   - Assign your public IP address configuration to the bridge, not the interface
+   - In your configuration later, set `kolla_external_vip_interface: br-public` to bind the HAProxy VIP as well
+2. Create a veth pair, named veth-publica and veth-publicb.
+   - example systemd-network config
+     ```
+     [NetDev]
+     Name=veth-publica
+     Kind=veth
+     [Peer]
+     Name=veth-publicb
+     ```
+   - Add veth-publica to the bridge in step 1
+   - In your configuration later, set the public neutron network's `external_interface: veth-publicb`
+3. Create a bridge named br-internal, adding the internal interface as a member
+   - Assign your internal IP address configuration to the bridge, not the interface
+   - In your configuration later, set `kolla_network_interface: br-internal` to bind the HAProxy VIP as well
+4. Create a veth pair, named veth-internala and veth-internalb.
+   - example systemd-network config
+     ```
+     [NetDev]
+     Name=veth-internala
+     Kind=veth
+     [Peer]
+     Name=veth-internalb
+     ```
+   - Add veth-internala to the bridge in step 3
+   - In your configuration later, set the physnet1 neutron network's `external_interface: veth-internalb`
+
+This will ensure that your host networking configuration does not depend on openstack's networking, and will cleanly survive startup, shutdown, and update operations.
+
 
 ## Install Dependencies on the _controller node_
 
@@ -155,8 +188,8 @@ It is recommended to use python virtual environments to install chi-in-a-box and
 
 - Update the "[host_vars](https://docs.ansible.com/ansible/latest/user_guide/intro_inventory.html#organizing-host-and-group-variables)" file for your host to include the correct names of the network interfaces you want to use.
 
-- **network_interface** should be set to the name of the private interface you chose
-- **kolla_external_vip_interface** should be set to the name of the public interface you chose
+- **network_interface** should be set to the name of the private interface (or bridge if only two interfaces) you chose
+- **kolla_external_vip_interface** should be set to the name of the public interface (or bridge if only two interfaces) you chose
 
   ```yaml
   # for host with hostname "chihost"
@@ -212,10 +245,10 @@ It is recommended to use python virtual environments to install chi-in-a-box and
        reservable_vlan_ranges:
          - 250:300
        bridge_name: br-eth1
-       external_interface: eth1
+       external_interface: <neutron internal interface, or veth-internalb if only two interfaces>
      - name: public
        bridge_name: br-ex
-       external_interface: eth0
+       external_interface: <neutron public interface, or veth-publicb if only two interfaces>
        # This should be your public IP block assigned to your deployment.
        cidr: 0.0.0.0/32
    ```
