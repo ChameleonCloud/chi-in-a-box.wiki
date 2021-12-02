@@ -1,12 +1,54 @@
 # Step-by-step QuickStart
 
-This will use a single host to edit the configuration, run ansible, and run all of the openstack and chameleon services.
+This will use a single host to edit the configuration, run Ansible, and run all of the OpenStack and chameleon services.
 
-This is called the _all in one_ mode for kolla-ansible, and the host is referred to as the _controller node_.
+This is called the _all in one_ mode for Kolla-Ansible, and the host is referred to as the _controller node_.
 
-## Prerequisites
+## Site Prerequisites
 
-- Host Operating system should be Centos8 (Ubuntu 18.04 should be ok, but is untested) and Python 3 should be installed using the standard package manager.
+- one controller node, this can be a VM or a baremetal server
+- **at least** one baremetal server to be provisioned by users (referred to as baremetal compute node)
+  - these must have a network interface capable of PXE or iPXE boot
+  - these must have an out of band interface compatible with IPMI (redfish is on the roadmap)
+  - the out of band interface must be accessible by the controller node
+- a managed switch with vlan capability
+  - this [must be compatible with netmiko](http://ktbyers.github.io/netmiko/PLATFORMS.html)
+    - Chameleon currently uses Dell OS9 and Dell OS10 in production
+  - at minimum, 2 vlans reserved for chi-in-a-box use, but ideally 1 + 1 per tenant network
+  - the pxe capable interface on the baremetal compute nodes must be connected to this switch
+  - the controller node must have a tagged interface, which is a member of the above vlans
+- Public IP address space
+  - one IP address to bind on the public interface of the controller node
+  - one (different!) IP address which HAProxy will bind on the controller node
+  - at minimum, one IP address to use for the neutron "sharednet" router interface
+  - (Strongly Recommended): 1 floating-ip address for each baremetal compute node
+  - (Strongly Recommended): 1 floating-ip address for each tenant network's router interface
+- Private IP address space
+  - A private subnet, referred to as the "internal subnet"
+  - one IP address to bind the internal interface of the controller node
+  - one (different!) IP address which HAProxy will bind on the controller node
+- Network Isolation and Security Policies
+  - The site only needs access to the public internet, and users will be running untrusted code on the baremetal compute nodes. Please make sure that the nodes cannot access any sensitive internal networks.
+  - The controller node is only accessed by whoever is following this quickstart, or users that they authorize. While normal users access the web interface, they do not have access to the system configuration.
+  - While Chameleon users must be sponsored by an approved project, they might not be US citizens. Please make sure that your security policies permit this.
+  - The floating-ips used by nodes and router interfaces may be sending arbitrary traffic, opening common ports, or other tasks that commonly trigger network security alerts. While our policies forbid malicious action, many common research use-cases can mimic this. Therefore, please ensure that your network ACLs have a "permit-all" rule applied to the floating-ip range, and that you have an arrangement with your network team on how to handle abuse and alerts.
+
+  
+
+## Controller node Prerequisites
+- Controller node should have one of the following operating systems installed
+  - Ubuntu 18.04 X86_64
+  - Centos8 X86_64
+  - Centos7 X86_64 (being deprecated soon, do not use for new deployments)
+- OS packages installed
+  - Python3 (3.6 or higher)
+  - virtualenv
+- At least 2 network interfaces, referred to as "public" and "internal"
+  - the public interface must be on a subnet reachable via the public internet (ipv4)
+  - the private interface must be connected to the managed switch
+
+
+
 - One "External" Network interface (save the name for later)
   - An IP address in a "Public Subnet" (Save the subnet for later)
   - At least one "Unused" address in that subnet to be used for the HAProxy VIP
