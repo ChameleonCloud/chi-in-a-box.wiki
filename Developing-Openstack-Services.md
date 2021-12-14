@@ -33,3 +33,12 @@ Create a reservation for a host, as normal using blazar. Get the reservation ID.
 
 Create the server:
 `openstack --os-compute-api-version 2.37 server create --image test-image --flavor mini my_server --hint reservation=<RES_ID> --network none`
+
+# Running tests
+Openstack testing frameworks do not show the output from `LOG` statements. To see this output, modify the root logger:
+```
+from flask.logging import default_handler
+from oslo_log import log as logging
+root = logging.getLogger()
+root.logger.addHandler(default_handler)
+```
